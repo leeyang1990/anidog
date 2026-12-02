@@ -6,21 +6,21 @@
 
     <!-- BT -->
     <template v-if="activeTab === 'torrent'">
-      <div class="max-w-3xl mx-auto mb-4 mt-4">
+      <div class="max-w-3xl mx-auto mb-4 mt-3 sm:mt-4">
         <div class="flex gap-2">
-          <div class="flex-1">
-            <AcInput v-model="keyword" :placeholder="t('pages.search.btPlaceholder')" size="lg" @keyup-enter="doSearch">
+          <div class="flex-1 min-w-0">
+            <AcInput v-model="keyword" :placeholder="t('pages.search.btPlaceholder')" size="md" @keyup-enter="doSearch">
               <template #prefix><SearchOutline class="size-4" /></template>
             </AcInput>
           </div>
-          <AcButton variant="primary" size="lg" :loading="searching" @click="doSearch">{{ t('common.search') }}</AcButton>
+          <AcButton variant="primary" size="md" class="shrink-0" :loading="searching" @click="doSearch">{{ t('common.search') }}</AcButton>
         </div>
 
-        <div class="flex flex-wrap gap-2 items-center mt-3">
+        <div class="flex flex-wrap gap-1.5 sm:gap-2 items-center mt-2.5 sm:mt-3">
           <span class="text-xs text-muted-foreground font-bold">{{ t('pages.search.sites') }}</span>
           <button v-for="ix in indexerOptions" :key="ix.value"
             type="button"
-            class="px-3 py-1 rounded-full text-xs font-bold border-2 transition-all"
+            class="px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold border-2 transition-all"
             :class="selectedIndexers.includes(ix.value)
               ? 'bg-ac-grass text-white border-ac-grass-dark shadow-sm'
               : 'bg-card text-muted-foreground border-ac-sand-dark hover:border-ac-grass'"
@@ -34,24 +34,25 @@
           :label="t('pages.search.probing', { count: selectedIndexers.length })"
         />
       </div>
-      <div v-else-if="results.length" class="space-y-2 max-w-5xl mx-auto">
+      <div v-else-if="results.length" class="space-y-2.5 sm:space-y-2 max-w-5xl mx-auto">
         <AcCard v-for="(item, idx) in results" :key="item.info_hash || idx" hoverable padding="sm" rounded="2xl">
-          <div class="flex items-start gap-3">
-            <div class="shrink-0 size-9 rounded-2xl bg-ac-sand text-ac-wood-dark flex items-center justify-center text-xs font-num font-bold">
+          <div class="flex flex-col sm:flex-row sm:items-start gap-2.5 sm:gap-3">
+            <div class="hidden sm:flex shrink-0 size-9 rounded-2xl bg-ac-sand text-ac-wood-dark items-center justify-center text-xs font-num font-bold">
               {{ idx + 1 }}
             </div>
             <div class="flex-1 min-w-0 space-y-1.5">
               <div class="flex items-center gap-1.5 flex-wrap text-xs">
-                <AcTag v-if="item.parsed?.group" variant="grass">{{ item.parsed.group }}</AcTag>
-                <AcTag v-if="item.parsed?.episode_num" variant="leaf">EP {{ String(item.parsed.episode_num).padStart(2,'0') }}</AcTag>
-                <AcTag v-if="item.parsed?.is_batch" variant="sun">{{ t('pages.search.batch') }}</AcTag>
+                <span class="sm:hidden inline-flex items-center justify-center size-5 rounded-full bg-ac-sand text-ac-wood-dark text-[11px] font-num font-bold">{{ idx + 1 }}</span>
+                <AcTag v-if="item.parsed?.group" variant="grass" size="sm">{{ item.parsed.group }}</AcTag>
+                <AcTag v-if="item.parsed?.episode_num" variant="leaf" size="sm">EP {{ String(item.parsed.episode_num).padStart(2,'0') }}</AcTag>
+                <AcTag v-if="item.parsed?.is_batch" variant="sun" size="sm">{{ t('pages.search.batch') }}</AcTag>
                 <span v-if="item.parsed?.quality" class="text-muted-foreground">{{ item.parsed.quality }}</span>
                 <span v-if="item.parsed?.source" class="text-muted-foreground">· {{ item.parsed.source }}</span>
                 <span v-if="item.parsed?.lang?.length" class="text-muted-foreground">· {{ item.parsed.lang.map(l => langLabel(l)).join('/') }}</span>
                 <span class="ml-auto text-[10px] uppercase font-bold text-ac-wood-dark px-2 py-0.5 rounded-full bg-ac-sand">{{ item.source_name }}</span>
               </div>
-              <div class="text-sm leading-relaxed line-clamp-2" :title="item.title">{{ item.title }}</div>
-              <div class="flex items-center gap-3 text-xs text-muted-foreground font-num">
+              <div class="text-xs sm:text-sm leading-relaxed line-clamp-2 break-words" :title="item.title">{{ item.title }}</div>
+              <div class="flex items-center gap-2.5 sm:gap-3 flex-wrap text-xs text-muted-foreground font-num">
                 <span>{{ formatSize(item.size) }}</span>
                 <span v-if="item.seeders > 0">👥 {{ item.seeders }}</span>
                 <span v-if="item.leechers > 0">⬇ {{ item.leechers }}</span>
@@ -59,7 +60,7 @@
                 <a v-if="item.detail_url" :href="item.detail_url" target="_blank" rel="noopener" class="ml-auto text-ac-grass-dark font-bold hover:underline">{{ t('pages.search.details') }}</a>
               </div>
             </div>
-            <div class="shrink-0 flex flex-col gap-1.5">
+            <div class="grid grid-cols-2 sm:flex sm:flex-col shrink-0 gap-1.5 pt-1 sm:pt-0">
               <AcButton size="sm" variant="primary" :loading="actingHash === item.info_hash" @click="subscribeAndDownload(item)">{{ t('pages.search.followDownload') }}</AcButton>
               <AcButton size="sm" variant="outline" :loading="actingHash === item.info_hash" @click="downloadOnly(item)">{{ t('pages.search.downloadOnly') }}</AcButton>
             </div>
@@ -72,15 +73,17 @@
 
     <!-- Stream -->
     <template v-if="activeTab === 'stream'">
-      <div class="max-w-3xl mx-auto mb-6 mt-4">
-        <div class="flex gap-2">
-          <AcSelect v-model="selectedRule" :options="ruleOptions" :block="false" size="lg" :placeholder="t('pages.search.allRules')" class="!w-44" />
-          <div class="flex-1">
-            <AcInput v-model="streamKeyword" :placeholder="t('pages.search.streamPlaceholder')" size="lg" @keyup-enter="doStreamSearch">
-              <template #prefix><SearchOutline class="size-4" /></template>
-            </AcInput>
+      <div class="max-w-3xl mx-auto mb-4 sm:mb-6 mt-3 sm:mt-4">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <AcSelect v-model="selectedRule" :options="ruleOptions" :block="true" size="md" :placeholder="t('pages.search.allRules')" class="w-full sm:w-44 shrink-0" />
+          <div class="flex gap-2 flex-1 min-w-0">
+            <div class="flex-1 min-w-0">
+              <AcInput v-model="streamKeyword" :placeholder="t('pages.search.streamPlaceholder')" size="md" @keyup-enter="doStreamSearch">
+                <template #prefix><SearchOutline class="size-4" /></template>
+              </AcInput>
+            </div>
+            <AcButton variant="primary" size="md" class="shrink-0" :loading="streamSearching" @click="doStreamSearch">{{ t('common.search') }}</AcButton>
           </div>
-          <AcButton variant="primary" size="lg" :loading="streamSearching" @click="doStreamSearch">{{ t('common.search') }}</AcButton>
         </div>
         <p v-if="!streamRules.length" class="mt-2 text-xs text-ac-sun-dark">
           {{ t('pages.search.noRulesBefore') }} <a class="underline cursor-pointer font-bold" @click="$router.push('/stream-rules')">{{ t('pages.search.rulesLink') }}</a> {{ t('pages.search.noRulesAfter') }}

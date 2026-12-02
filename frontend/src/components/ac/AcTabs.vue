@@ -1,13 +1,13 @@
 <template>
   <div class="ac-tabs">
-    <div ref="barEl" class="ui-tabbar relative flex items-center gap-1.5 border-b-2 border-ac-sand pb-0 -mb-px overflow-x-auto" :class="centered ? 'justify-center' : ''">
+    <div ref="barEl" class="ui-tabbar relative flex items-center gap-1 sm:gap-1.5 border-b-2 border-ac-sand pb-0 -mb-px overflow-x-auto no-scrollbar" :class="centered ? 'sm:justify-center' : ''">
       <span class="ac-tab-marker" :style="markerStyle" aria-hidden="true" />
       <button
         v-for="t in tabs"
         :key="t.key"
         type="button"
         :ref="(el) => setTabRef(t.key, el)"
-        class="ac-tab-btn relative px-4 py-2 text-sm font-bold whitespace-nowrap transition-all duration-150 rounded-t-2xl border-2 border-b-0"
+        class="ac-tab-btn relative shrink-0 px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-150 rounded-t-2xl border-2 border-b-0"
         :class="t.key === modelValue
           ? 'bg-card text-ac-grass-dark border-ac-sand -mb-0.5 z-10 shadow-sm'
           : 'bg-transparent text-muted-foreground border-transparent hover:text-foreground hover:bg-ac-sand/40'"
@@ -53,6 +53,9 @@ function syncMarker() {
     return
   }
   marker.value = { left: el.offsetLeft, width: el.offsetWidth, visible: true }
+  if (typeof el.scrollIntoView === 'function') {
+    el.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' })
+  }
 }
 
 const markerStyle = computed(() => ({

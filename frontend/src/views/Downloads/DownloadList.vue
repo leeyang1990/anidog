@@ -1,8 +1,8 @@
 <template>
   <div class="space-y-4">
     <!-- 顶部状态栏 -->
-    <div class="flex items-center justify-between gap-4 flex-wrap">
-      <div class="flex items-center gap-2 text-sm">
+    <div class="flex items-center justify-between gap-2.5 sm:gap-4 flex-wrap">
+      <div class="flex items-center gap-2 text-xs sm:text-sm flex-wrap">
         <span class="text-muted-foreground">{{ t('pages.downloads.total', { count: serverTotal }) }}</span>
         <span class="text-muted-foreground">·</span>
         <span class="text-ac-grass-dark inline-flex items-center gap-1 font-num font-bold">
@@ -13,7 +13,7 @@
           <ArrowUpOutline class="size-3.5" /><AcCountUp :value="globalUploadSpeed" :format="formatSpeed" />
         </span>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
         <AcButton variant="outline" size="sm" :loading="checkingAllUpdates" @click="runWithIris(handleCheckAllUpdates)">
           <template #icon><RefreshOutline class="size-3.5" /></template>
           {{ checkingAllUpdates ? t('pages.downloads.checking') : t('pages.downloads.checkUpdates') }}
@@ -26,14 +26,14 @@
     </div>
 
     <!-- 过滤器 + 搜索 + 批量操作 -->
-    <div class="flex items-center gap-3 text-xs text-muted-foreground">
+    <div class="flex items-center gap-2.5 sm:gap-3 text-xs text-muted-foreground flex-wrap">
       <span class="font-bold text-foreground">{{ t('pages.downloads.currentEpisodes') }}</span>
       <span>{{ t('pages.downloads.attemptTotal', { count: attemptTotal }) }}</span>
     </div>
-    <div class="flex items-center gap-2 flex-wrap">
-      <div class="flex gap-1 bg-ac-sand p-1 rounded-2xl">
+    <div class="flex flex-col md:flex-row md:items-center gap-2">
+      <div class="flex gap-1 bg-ac-sand p-1 rounded-2xl overflow-x-auto no-scrollbar max-w-full shrink-0">
         <button v-for="f in filters" :key="f.key"
-          class="h-7 px-3 rounded-xl text-xs font-bold transition-all"
+          class="h-7 px-2.5 sm:px-3 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0"
           :class="activeFilter === f.key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'"
           @click="setFilter(f.key)">
           {{ f.label }}
@@ -41,126 +41,203 @@
         </button>
       </div>
 
-      <div class="flex-1 min-w-[200px] max-w-xs">
-        <AcInput v-model="searchKeyword" :placeholder="t('pages.downloads.search')" size="sm">
-          <template #prefix><SearchOutline class="size-3.5" /></template>
-        </AcInput>
-      </div>
+      <div class="flex items-center gap-2 flex-wrap flex-1 min-w-0">
+        <div class="flex-1 min-w-[160px] md:max-w-xs">
+          <AcInput v-model="searchKeyword" :placeholder="t('pages.downloads.search')" size="sm">
+            <template #prefix><SearchOutline class="size-3.5" /></template>
+          </AcInput>
+        </div>
 
-      <Transition name="ac-batch" mode="out-in">
-      <div v-if="selectedIds.size > 0" key="batch" class="flex items-center gap-2 ml-auto">
-        <span class="text-xs text-muted-foreground">{{ t('pages.downloads.selected', { count: selectedIds.size }) }}</span>
-        <AcButton variant="ghost" size="sm" :disabled="!canBatchPause" @click="batchAction('pause')">
-          <template #icon><PauseOutline class="size-3" /></template>{{ t('pages.downloads.pause') }}
-        </AcButton>
-        <AcButton variant="ghost" size="sm" :disabled="!canBatchResume" @click="batchAction('resume')">
-          <template #icon><PlayOutline class="size-3" /></template>{{ t('pages.downloads.resume') }}
-        </AcButton>
-        <AcButton variant="ghost" size="sm" class="!text-ac-heart-dark hover:!bg-ac-heart/10" @click="batchDelete">
-          <template #icon><TrashOutline class="size-3" /></template>{{ t('pages.downloads.delete') }}
-        </AcButton>
-      </div>
+        <Transition name="ac-batch" mode="out-in">
+        <div v-if="selectedIds.size > 0" key="batch" class="flex items-center gap-1 sm:gap-2 flex-wrap md:ml-auto">
+          <span class="text-xs text-muted-foreground">{{ t('pages.downloads.selected', { count: selectedIds.size }) }}</span>
+          <AcButton variant="ghost" size="sm" :disabled="!canBatchPause" @click="batchAction('pause')">
+            <template #icon><PauseOutline class="size-3" /></template>{{ t('pages.downloads.pause') }}
+          </AcButton>
+          <AcButton variant="ghost" size="sm" :disabled="!canBatchResume" @click="batchAction('resume')">
+            <template #icon><PlayOutline class="size-3" /></template>{{ t('pages.downloads.resume') }}
+          </AcButton>
+          <AcButton variant="ghost" size="sm" class="!text-ac-heart-dark hover:!bg-ac-heart/10" @click="batchDelete">
+            <template #icon><TrashOutline class="size-3" /></template>{{ t('pages.downloads.delete') }}
+          </AcButton>
+        </div>
 
-      <div v-else key="all" class="flex items-center gap-2 ml-auto">
-        <AcButton variant="ghost" size="sm" :disabled="!hasActive" @click="pauseAll">
-          <template #icon><PauseOutline class="size-3" /></template>{{ t('pages.downloads.pauseAll') }}
-        </AcButton>
-        <AcButton variant="ghost" size="sm" :disabled="!hasPaused" @click="resumeAll">
-          <template #icon><PlayOutline class="size-3" /></template>{{ t('pages.downloads.resumeAll') }}
-        </AcButton>
+        <div v-else key="all" class="flex items-center gap-1 sm:gap-2 flex-wrap md:ml-auto">
+          <AcButton variant="ghost" size="sm" :disabled="!hasActive" @click="pauseAll">
+            <template #icon><PauseOutline class="size-3" /></template>{{ t('pages.downloads.pauseAll') }}
+          </AcButton>
+          <AcButton variant="ghost" size="sm" :disabled="!hasPaused" @click="resumeAll">
+            <template #icon><PlayOutline class="size-3" /></template>{{ t('pages.downloads.resumeAll') }}
+          </AcButton>
+        </div>
+        </Transition>
       </div>
-      </Transition>
     </div>
 
     <!-- 任务列表 -->
     <AcCard padding="none" rounded="2xl">
       <AcEmpty v-if="!filteredTasks.length" :title="searchKeyword ? t('pages.downloads.noMatch') : t('pages.downloads.empty')" class="py-12" />
-      <div v-else class="divide-y-2 divide-dashed divide-ac-sand">
-        <div class="flex items-center gap-3 px-4 py-2 bg-ac-sand/40 text-xs text-muted-foreground font-bold rounded-t-3xl">
-          <div class="w-4 shrink-0">
-            <input type="checkbox" class="accent-ac-grass cursor-pointer size-4" :checked="allSelected" :indeterminate.prop="someSelected" @change="toggleSelectAll" />
+      <template v-else>
+        <!-- Mobile / Tablet card list -->
+        <div class="lg:hidden divide-y-2 divide-dashed divide-ac-sand">
+          <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-ac-sand/40 text-xs text-muted-foreground font-bold rounded-t-3xl">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="accent-ac-grass cursor-pointer size-4" :checked="allSelected" :indeterminate.prop="someSelected" @change="toggleSelectAll" />
+              <span>{{ t('pages.downloads.name') }}</span>
+            </label>
+            <span class="font-num">{{ filteredTasks.length }}</span>
           </div>
-          <div class="w-5 shrink-0" />
-          <div class="flex-1">{{ t('pages.downloads.name') }}</div>
-          <div class="w-16 shrink-0 text-center">{{ t('pages.downloads.source') }}</div>
-          <div class="w-28 shrink-0 text-right">{{ t('pages.downloads.size') }}</div>
-          <div class="w-24 shrink-0 text-right">{{ t('pages.downloads.speed') }}</div>
-          <div class="w-32 shrink-0">{{ t('pages.downloads.progress') }}</div>
-          <div class="w-32 shrink-0 text-right">{{ t('pages.downloads.time') }}</div>
-          <div class="w-20 shrink-0 text-right">{{ t('pages.downloads.actions') }}</div>
+
+          <div
+            v-for="(task, index) in filteredTasks"
+            :key="`m-${task.id}`"
+            class="ac-list-row relative px-3.5 py-3 space-y-2 transition-colors"
+            :class="selectedIds.has(task.id) ? 'ac-list-row--selected bg-ac-grass-light/20' : ''"
+            :style="{ '--ac-row-index': Math.min(index, 10) }"
+          >
+            <div class="flex items-start gap-2.5">
+              <input
+                type="checkbox"
+                class="accent-ac-grass cursor-pointer size-4 mt-0.5 shrink-0"
+                :checked="selectedIds.has(task.id)"
+                @change="toggleSelect(task.id)"
+              />
+              <component :is="statusIcon(task.status)" class="size-4 mt-0.5 shrink-0" :class="task.status === 'failed' && downloadOutcome(task) !== 'error' ? 'text-ac-sun-dark' : statusIconClass(task.status)" />
+              <div class="flex-1 min-w-0">
+                <div class="text-sm font-bold leading-snug line-clamp-2 break-words" :title="task.name">{{ task.name }}</div>
+                <DownloadTaskDescription :task="task" :t="t" />
+                <button v-if="task.attempt_count > 1" class="text-xs text-ac-sky-dark mt-1 font-bold" @click="showHistory(task)">
+                  {{ t('pages.downloads.historyCount', { count: task.attempt_count }) }}
+                </button>
+              </div>
+            </div>
+
+            <!-- 进度 -->
+            <div class="pl-6">
+              <DownloadTaskProgress :task="task" :t="t" />
+            </div>
+
+            <!-- 底部信息 + 操作 -->
+            <div class="pl-6 flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2 flex-wrap text-xs text-muted-foreground font-num">
+                <AcTag :variant="sourceTagVariant(task.source)" size="sm">{{ sourceLabel(task.source) }}</AcTag>
+                <span>{{ formatTaskSize(task) }}</span>
+                <span v-if="task.status === 'downloading'" class="text-ac-grass-dark font-bold">{{ formatSpeed(task.download_speed || 0) }}</span>
+                <span v-if="task.status === 'completed' && task.completed_at">✓ {{ formatRelativeTime(task.completed_at) }}</span>
+                <span v-else-if="task.created_at">{{ formatRelativeTime(task.created_at) }}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button v-if="task.status === 'downloading'" class="p-1.5 rounded-lg bg-ac-sand/40 hover:bg-ac-sand transition-colors" @click="togglePause(task)" :title="t('pages.downloads.pause')">
+                  <PauseOutline class="size-4" />
+                </button>
+                <button v-else-if="task.status === 'paused'" class="p-1.5 rounded-lg bg-ac-sand/40 hover:bg-ac-sand transition-colors" @click="togglePause(task)" :title="t('pages.downloads.resume')">
+                  <PlayOutline class="size-4" />
+                </button>
+                <button v-else-if="task.status === 'failed' && downloadOutcome(task) === 'review' && task.file_path" class="p-1.5 rounded-lg bg-ac-sand/40 hover:bg-ac-sand transition-colors" :disabled="inspecting.has(task.id) || task.inspection_active" @click="inspectTask(task)" :title="t('pages.downloads.inspectRetained')">
+                  <SearchOutline class="size-4" />
+                </button>
+                <button v-else-if="task.status === 'failed'" class="p-1.5 rounded-lg bg-ac-sand/40 hover:bg-ac-sand transition-colors" @click="retryTask(task)" :title="t('pages.downloads.retry')">
+                  <ReloadOutline class="size-4" />
+                </button>
+                <button v-else-if="task.status === 'completed'" class="p-1.5 rounded-lg bg-ac-sand/40 hover:bg-ac-sand transition-colors" @click="openFolder(task)" :title="t('pages.downloads.openLocation')">
+                  <FolderOpenOutline class="size-4" />
+                </button>
+                <button class="p-1.5 rounded-lg bg-ac-heart/10 text-ac-heart-dark transition-colors" @click="deleteTask(task)" :title="t('pages.downloads.delete')">
+                  <TrashOutline class="size-4" />
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div v-for="(task, index) in filteredTasks" :key="task.id"
-          class="ac-list-row relative flex items-center gap-3 px-4 py-2.5 hover:bg-ac-cream/60 transition-colors"
-          :class="selectedIds.has(task.id) ? 'ac-list-row--selected bg-ac-grass-light/20' : ''"
-          :style="{ '--ac-row-index': Math.min(index, 10) }"
-          @contextmenu.prevent="openRadial($event, task)">
-          <div class="w-4 shrink-0">
-            <input type="checkbox" class="accent-ac-grass cursor-pointer size-4" :checked="selectedIds.has(task.id)" @change="toggleSelect(task.id)" />
-          </div>
-
-          <div class="w-5 shrink-0 flex items-center justify-center">
-            <component :is="statusIcon(task.status)" class="size-4" :class="task.status === 'failed' && downloadOutcome(task) !== 'error' ? 'text-ac-sun-dark' : statusIconClass(task.status)" />
-          </div>
-
-          <div class="flex-1 min-w-0">
-            <div class="text-sm truncate font-bold" :title="task.name">{{ task.name }}</div>
-            <DownloadTaskDescription :task="task" :t="t" />
-            <button v-if="task.attempt_count > 1" class="text-xs text-ac-sky-dark mt-1" @click="showHistory(task)">{{ t('pages.downloads.historyCount', { count: task.attempt_count }) }}</button>
-          </div>
-
-          <div class="w-16 shrink-0 flex items-center justify-center">
-            <AcTag :variant="sourceTagVariant(task.source)">{{ sourceLabel(task.source) }}</AcTag>
-          </div>
-
-          <div class="w-28 shrink-0 text-right text-xs text-muted-foreground font-num">{{ formatTaskSize(task) }}</div>
-
-          <div class="w-24 shrink-0 text-right text-xs font-num">
-            <span v-if="task.status === 'downloading'" class="text-ac-grass-dark font-bold">{{ formatSpeed(task.download_speed || 0) }}</span>
-            <span v-else class="text-muted-foreground">—</span>
-          </div>
-
-          <div class="w-40 shrink-0">
-            <DownloadTaskProgress :task="task" :t="t" />
-          </div>
-
-          <div class="w-32 shrink-0 text-right text-xs text-muted-foreground font-num">
-            <div v-if="task.status === 'completed' && task.completed_at">
-              <AcStamp :key="task.completed_at">
-                <span :title="t('pages.downloads.completedAt', { time: formatAbsoluteTime(task.completed_at) })">✓ {{ formatRelativeTime(task.completed_at) }}</span>
-              </AcStamp>
+        <!-- Desktop table -->
+        <div class="hidden lg:block divide-y-2 divide-dashed divide-ac-sand">
+          <div class="flex items-center gap-3 px-4 py-2 bg-ac-sand/40 text-xs text-muted-foreground font-bold rounded-t-3xl">
+            <div class="w-4 shrink-0">
+              <input type="checkbox" class="accent-ac-grass cursor-pointer size-4" :checked="allSelected" :indeterminate.prop="someSelected" @change="toggleSelectAll" />
             </div>
-            <div v-else-if="task.created_at">
-              <span :title="t('pages.downloads.createdAt', { time: formatAbsoluteTime(task.created_at) })">{{ formatRelativeTime(task.created_at) }}</span>
-            </div>
-            <span v-else>—</span>
+            <div class="w-5 shrink-0" />
+            <div class="flex-1">{{ t('pages.downloads.name') }}</div>
+            <div class="w-16 shrink-0 text-center">{{ t('pages.downloads.source') }}</div>
+            <div class="w-28 shrink-0 text-right">{{ t('pages.downloads.size') }}</div>
+            <div class="w-24 shrink-0 text-right">{{ t('pages.downloads.speed') }}</div>
+            <div class="w-40 shrink-0">{{ t('pages.downloads.progress') }}</div>
+            <div class="w-32 shrink-0 text-right">{{ t('pages.downloads.time') }}</div>
+            <div class="w-20 shrink-0 text-right">{{ t('pages.downloads.actions') }}</div>
           </div>
 
-          <div class="w-20 shrink-0 flex items-center justify-end gap-1">
-            <button v-if="task.status === 'downloading'" class="p-1.5 rounded-lg hover:bg-ac-sand transition-colors" @click="togglePause(task)" :title="t('pages.downloads.pause')">
-              <PauseOutline class="size-3.5" />
-            </button>
-            <button v-else-if="task.status === 'paused'" class="p-1.5 rounded-lg hover:bg-ac-sand transition-colors" @click="togglePause(task)" :title="t('pages.downloads.resume')">
-              <PlayOutline class="size-3.5" />
-            </button>
-            <button v-else-if="task.status === 'failed' && downloadOutcome(task) === 'review' && task.file_path" class="p-1.5 rounded-lg hover:bg-ac-sand transition-colors" :disabled="inspecting.has(task.id) || task.inspection_active" @click="inspectTask(task)" :title="t('pages.downloads.inspectRetained')"><SearchOutline class="size-3.5" /></button>
-            <button v-else-if="task.status === 'failed'" class="p-1.5 rounded-lg hover:bg-ac-sand transition-colors" @click="retryTask(task)" :title="t('pages.downloads.retry')">
-              <ReloadOutline class="size-3.5" />
-            </button>
-            <button v-else-if="task.status === 'completed'" class="p-1.5 rounded-lg hover:bg-ac-sand transition-colors" @click="openFolder(task)" :title="t('pages.downloads.openLocation')">
-              <FolderOpenOutline class="size-3.5" />
-            </button>
-            <button class="p-1.5 rounded-lg hover:bg-ac-heart/10 text-ac-heart-dark transition-colors" @click="deleteTask(task)" :title="t('pages.downloads.delete')">
-              <TrashOutline class="size-3.5" />
-            </button>
+          <div v-for="(task, index) in filteredTasks" :key="task.id"
+            class="ac-list-row relative flex items-center gap-3 px-4 py-2.5 hover:bg-ac-cream/60 transition-colors"
+            :class="selectedIds.has(task.id) ? 'ac-list-row--selected bg-ac-grass-light/20' : ''"
+            :style="{ '--ac-row-index': Math.min(index, 10) }"
+            @contextmenu.prevent="openRadial($event, task)">
+            <div class="w-4 shrink-0">
+              <input type="checkbox" class="accent-ac-grass cursor-pointer size-4" :checked="selectedIds.has(task.id)" @change="toggleSelect(task.id)" />
+            </div>
+
+            <div class="w-5 shrink-0 flex items-center justify-center">
+              <component :is="statusIcon(task.status)" class="size-4" :class="task.status === 'failed' && downloadOutcome(task) !== 'error' ? 'text-ac-sun-dark' : statusIconClass(task.status)" />
+            </div>
+
+            <div class="flex-1 min-w-0">
+              <div class="text-sm truncate font-bold" :title="task.name">{{ task.name }}</div>
+              <DownloadTaskDescription :task="task" :t="t" />
+              <button v-if="task.attempt_count > 1" class="text-xs text-ac-sky-dark mt-1" @click="showHistory(task)">{{ t('pages.downloads.historyCount', { count: task.attempt_count }) }}</button>
+            </div>
+
+            <div class="w-16 shrink-0 flex items-center justify-center">
+              <AcTag :variant="sourceTagVariant(task.source)">{{ sourceLabel(task.source) }}</AcTag>
+            </div>
+
+            <div class="w-28 shrink-0 text-right text-xs text-muted-foreground font-num">{{ formatTaskSize(task) }}</div>
+
+            <div class="w-24 shrink-0 text-right text-xs font-num">
+              <span v-if="task.status === 'downloading'" class="text-ac-grass-dark font-bold">{{ formatSpeed(task.download_speed || 0) }}</span>
+              <span v-else class="text-muted-foreground">—</span>
+            </div>
+
+            <div class="w-40 shrink-0">
+              <DownloadTaskProgress :task="task" :t="t" />
+            </div>
+
+            <div class="w-32 shrink-0 text-right text-xs text-muted-foreground font-num">
+              <div v-if="task.status === 'completed' && task.completed_at">
+                <AcStamp :key="task.completed_at">
+                  <span :title="t('pages.downloads.completedAt', { time: formatAbsoluteTime(task.completed_at) })">✓ {{ formatRelativeTime(task.completed_at) }}</span>
+                </AcStamp>
+              </div>
+              <div v-else-if="task.created_at">
+                <span :title="t('pages.downloads.createdAt', { time: formatAbsoluteTime(task.created_at) })">{{ formatRelativeTime(task.created_at) }}</span>
+              </div>
+              <span v-else>—</span>
+            </div>
+
+            <div class="w-20 shrink-0 flex items-center justify-end gap-1">
+              <button v-if="task.status === 'downloading'" class="p-1.5 rounded-lg hover:bg-ac-sand transition-colors" @click="togglePause(task)" :title="t('pages.downloads.pause')">
+                <PauseOutline class="size-3.5" />
+              </button>
+              <button v-else-if="task.status === 'paused'" class="p-1.5 rounded-lg hover:bg-ac-sand transition-colors" @click="togglePause(task)" :title="t('pages.downloads.resume')">
+                <PlayOutline class="size-3.5" />
+              </button>
+              <button v-else-if="task.status === 'failed' && downloadOutcome(task) === 'review' && task.file_path" class="p-1.5 rounded-lg hover:bg-ac-sand transition-colors" :disabled="inspecting.has(task.id) || task.inspection_active" @click="inspectTask(task)" :title="t('pages.downloads.inspectRetained')"><SearchOutline class="size-3.5" /></button>
+              <button v-else-if="task.status === 'failed'" class="p-1.5 rounded-lg hover:bg-ac-sand transition-colors" @click="retryTask(task)" :title="t('pages.downloads.retry')">
+                <ReloadOutline class="size-3.5" />
+              </button>
+              <button v-else-if="task.status === 'completed'" class="p-1.5 rounded-lg hover:bg-ac-sand transition-colors" @click="openFolder(task)" :title="t('pages.downloads.openLocation')">
+                <FolderOpenOutline class="size-3.5" />
+              </button>
+              <button class="p-1.5 rounded-lg hover:bg-ac-heart/10 text-ac-heart-dark transition-colors" @click="deleteTask(task)" :title="t('pages.downloads.delete')">
+                <TrashOutline class="size-3.5" />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </template>
     </AcCard>
-    <div class="flex justify-end gap-3 items-center text-xs">
-      <button :disabled="page <= 1" @click="changePage(-1)">{{ t('pages.library.previous') }}</button>
-      <span>{{ page }} / {{ Math.max(1, Math.ceil(serverTotal / 100)) }}</span>
-      <button :disabled="page * 100 >= serverTotal" @click="changePage(1)">{{ t('pages.library.next') }}</button>
+    <div v-if="serverTotal > 100" class="flex justify-center sm:justify-end gap-3 items-center text-xs">
+      <AcButton size="sm" variant="outline" :disabled="page <= 1" @click="changePage(-1)">{{ t('pages.library.previous') }}</AcButton>
+      <span class="font-num font-bold text-muted-foreground">{{ page }} / {{ Math.max(1, Math.ceil(serverTotal / 100)) }}</span>
+      <AcButton size="sm" variant="outline" :disabled="page * 100 >= serverTotal" @click="changePage(1)">{{ t('pages.library.next') }}</AcButton>
     </div>
     <AcModal v-model:show="historyOpen" :title="t('pages.downloads.attemptHistory')">
       <div v-for="attempt in historyTasks" :key="attempt.id" class="py-3 border-b border-ac-sand">

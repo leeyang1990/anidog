@@ -3,75 +3,98 @@
     <AcPageHeader :title="hasFilters ? t('pages.library.filteredTitle') : t('pages.library.trendingTitle')" :subtitle="hasFilters ? t('pages.library.filteredSubtitle') : t('pages.library.trendingSubtitle')" />
 
     <!-- 筛选面板 -->
-    <AcCard padding="md" rounded="2xl" class="mb-6">
-      <div class="space-y-4">
-        <!-- 搜索 -->
-        <div class="flex gap-3">
-          <div class="flex-1">
-            <AcInput v-model="filters.keyword" :placeholder="t('pages.library.search')" size="lg" @keyup-enter="discover">
+    <AcCard padding="md" rounded="2xl" class="mb-4 sm:mb-6">
+      <div class="space-y-3 sm:space-y-4">
+        <!-- 搜索 + 移动端筛选折叠开关 -->
+        <div class="flex gap-2 sm:gap-3">
+          <div class="flex-1 min-w-0">
+            <AcInput v-model="filters.keyword" :placeholder="t('pages.library.search')" size="md" clearable @keyup-enter="applyFilters">
               <template #prefix><SearchOutline class="size-4" /></template>
             </AcInput>
           </div>
-          <AcButton variant="primary" size="lg" :loading="loading" @click="discover">
+          <AcButton
+            class="md:hidden shrink-0"
+            :variant="showMobileFilters || activeFilterCount > 0 ? 'secondary' : 'outline'"
+            size="md"
+            @click="showMobileFilters = !showMobileFilters"
+          >
+            <template #icon><OptionsOutline class="size-4" /></template>
+            <span v-if="activeFilterCount > 0" class="font-num">{{ activeFilterCount }}</span>
+          </AcButton>
+          <AcButton variant="primary" size="md" class="shrink-0" :loading="loading" @click="applyFilters">
             {{ loading ? t('pages.library.loading') : t('pages.library.filter') }}
           </AcButton>
         </div>
 
-        <!-- 筛选维度 -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-          <div>
-            <label class="block text-xs text-muted-foreground mb-1 font-bold">{{ t('pages.library.year') }}</label>
-            <AcSelect v-model="filters.year" :options="yearOptions" />
+        <!-- 移动端折叠后的快捷状态条 -->
+        <div v-if="!showMobileFilters && (hasFilters || total)" class="flex md:hidden items-center justify-between text-xs text-muted-foreground pt-1">
+          <button v-if="hasFilters" type="button" class="text-ac-grass-dark font-bold" @click="resetFilters">{{ t('pages.library.reset') }}</button>
+          <span v-else />
+          <span v-if="total" class="font-num font-bold">{{ t('pages.library.count', { count: total }) }}</span>
+        </div>
+
+        <!-- 详细筛选维度（桌面常显，移动端可折叠） -->
+        <div :class="showMobileFilters ? 'block' : 'hidden md:block'" class="space-y-3 sm:space-y-4">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 text-sm">
+            <div>
+              <label class="block text-xs text-muted-foreground mb-1 font-bold">{{ t('pages.library.year') }}</label>
+              <AcSelect v-model="filters.year" :options="yearOptions" />
+            </div>
+            <div>
+              <label class="block text-xs text-muted-foreground mb-1 font-bold">{{ t('pages.library.sort') }}</label>
+              <AcSelect v-model="filters.sort" :options="sortOptions" />
+            </div>
+            <div>
+              <label class="block text-xs text-muted-foreground mb-1 font-bold">{{ t('pages.library.minRating') }}</label>
+              <AcSelect v-model="filters.min_rating" :options="ratingOptions" />
+            </div>
+            <div class="col-span-2 md:col-span-1">
+              <label class="block text-xs text-muted-foreground mb-1 font-bold">{{ t('pages.library.seasons') }}</label>
+              <div class="flex flex-wrap gap-1.5">
+                <button v-for="s in seasonOptions" :key="s.value" type="button"
+                  class="px-2.5 py-1 rounded-full text-xs font-bold border-2 transition-colors"
+                  :class="filters.seasons.includes(s.value)
+                    ? 'bg-ac-grass text-white border-ac-grass-dark'
+                    : 'bg-card border-ac-sand text-muted-foreground hover:border-ac-grass'"
+                  :disabled="!filters.year"
+                  :style="!filters.year ? 'opacity:0.5;cursor:not-allowed' : ''"
+                  @click="toggleSeason(s.value)">
+                  {{ s.label }}
+                </button>
+              </div>
+            </div>
           </div>
+
+          <!-- 标签多选 -->
           <div>
-            <label class="block text-xs text-muted-foreground mb-1 font-bold">{{ t('pages.library.seasons') }}</label>
-            <div class="flex flex-wrap gap-1.5">
-              <button v-for="s in seasonOptions" :key="s.value" type="button"
-                class="px-2.5 py-1 rounded-full text-xs font-bold border-2 transition-colors"
-                :class="filters.seasons.includes(s.value)
+            <label class="block text-xs text-muted-foreground mb-1.5 sm:mb-2 font-bold">{{ t('pages.library.tags') }}</label>
+            <div class="flex flex-wrap gap-1.5 sm:gap-2">
+              <button v-for="tag in tagOptions" :key="tag" type="button"
+                class="px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold border-2 transition-colors"
+                :class="filters.tags.includes(tag)
                   ? 'bg-ac-grass text-white border-ac-grass-dark'
                   : 'bg-card border-ac-sand text-muted-foreground hover:border-ac-grass'"
-                :disabled="!filters.year"
-                :style="!filters.year ? 'opacity:0.5;cursor:not-allowed' : ''"
-                @click="toggleSeason(s.value)">
-                {{ s.label }}
+                @click="toggleTag(tag)">
+                {{ tag }}
               </button>
             </div>
           </div>
-          <div>
-            <label class="block text-xs text-muted-foreground mb-1 font-bold">{{ t('pages.library.sort') }}</label>
-            <AcSelect v-model="filters.sort" :options="sortOptions" />
-          </div>
-          <div>
-            <label class="block text-xs text-muted-foreground mb-1 font-bold">{{ t('pages.library.minRating') }}</label>
-            <AcSelect v-model="filters.min_rating" :options="ratingOptions" />
-          </div>
-        </div>
 
-        <!-- 标签多选 -->
-        <div>
-          <label class="block text-xs text-muted-foreground mb-2 font-bold">{{ t('pages.library.tags') }}</label>
-          <div class="flex flex-wrap gap-2">
-            <button v-for="tag in tagOptions" :key="tag" type="button"
-              class="px-3 py-1 rounded-full text-xs font-bold border-2 transition-colors"
-              :class="filters.tags.includes(tag)
-                ? 'bg-ac-grass text-white border-ac-grass-dark'
-                : 'bg-card border-ac-sand text-muted-foreground hover:border-ac-grass'"
-              @click="toggleTag(tag)">
-              {{ tag }}
-            </button>
+          <div class="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t-2 border-dashed border-ac-sand">
+            <button type="button" class="hover:text-foreground font-bold" @click="resetFilters">{{ t('pages.library.reset') }}</button>
+            <span v-if="total" class="font-num font-bold">{{ t('pages.library.count', { count: total }) }}</span>
           </div>
-        </div>
-
-        <div class="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t-2 border-dashed border-ac-sand">
-          <button type="button" class="hover:text-foreground font-bold" @click="resetFilters">{{ t('pages.library.reset') }}</button>
-          <span v-if="total" class="font-num font-bold">{{ t('pages.library.count', { count: total }) }}</span>
         </div>
       </div>
     </AcCard>
 
     <!-- 结果列表 -->
     <div v-if="loading" class="flex justify-center py-12"><AcSpinner :size="48" /></div>
+    <AcEmpty v-else-if="loadError" :title="t('pages.library.loadFailed')" :description="loadError" class="py-12">
+      <template #actions>
+        <AcButton variant="primary" size="sm" @click="discover">{{ t('pages.dashboard.retry') }}</AcButton>
+      </template>
+    </AcEmpty>
     <div v-else-if="results.length" class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
       <AnimeCard v-for="item in results" :key="item.id" :item="item"
         @click="goToDetail(item)" @subscribe="subscribeBangumi(item)" />
@@ -91,7 +114,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useToast } from '@/composables/useToast'
-import { SearchOutline } from '@vicons/ionicons5'
+import { SearchOutline, OptionsOutline } from '@vicons/ionicons5'
 import { get, post } from '@/utils/api'
 import { AcPageHeader, AcCard, AcInput, AcButton, AcSelect, AcSpinner, AcEmpty } from '@/components/ac'
 import AnimeCard from './AnimeCard.vue'
@@ -106,6 +129,8 @@ const pageSize = 24
 const page = ref(1)
 const total = ref(0)
 const loading = ref(false)
+const loadError = ref('')
+const showMobileFilters = ref(false)
 const results = ref([])
 
 const currentYear = new Date().getFullYear()
@@ -177,7 +202,24 @@ const hasFilters = computed(() => {
   return f.keyword || f.year || f.seasons.length > 0 || f.tags.length > 0 || f.min_rating > 0 || f.sort !== 'heat'
 })
 
+const activeFilterCount = computed(() => {
+  const f = filters.value
+  let count = 0
+  if (f.year) count++
+  count += f.seasons.length
+  count += f.tags.length
+  if (f.min_rating > 0) count++
+  if (f.sort && f.sort !== 'heat') count++
+  return count
+})
+
 const totalPages = computed(() => Math.ceil(total.value / pageSize))
+
+function applyFilters() {
+  page.value = 1
+  showMobileFilters.value = false
+  discover()
+}
 
 function toggleTag(tag) {
   const i = filters.value.tags.indexOf(tag)
@@ -194,12 +236,14 @@ function toggleSeason(s) {
 function resetFilters() {
   filters.value = { keyword: '', sort: 'heat', year: 0, seasons: [], tags: [], min_rating: 0 }
   page.value = 1
+  showMobileFilters.value = false
   discover()
 }
 
 async function discover() {
   syncToQuery()
   loading.value = true
+  loadError.value = ''
   try {
     if (!hasFilters.value) {
       const resp = await get('/bangumi/trending', {
@@ -217,8 +261,10 @@ async function discover() {
       total.value = resp.total || 0
     }
   } catch (e) {
-    toast.error(t('pages.library.loadFailed'))
+    loadError.value = e?.message || t('pages.library.loadFailed')
+    toast.error(loadError.value)
     results.value = []
+    total.value = 0
   } finally { loading.value = false }
 }
 

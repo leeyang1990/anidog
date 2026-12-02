@@ -12,37 +12,37 @@
       <!-- 外观主题 -->
       <div v-if="activeTab === 'appearance'">
         <AcCard padding="lg" rounded="2xl" class="mb-4">
-          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex gap-4">
-              <div class="size-11 shrink-0 rounded-2xl bg-ac-sky/40 flex items-center justify-center">
+          <div class="flex flex-col gap-3 sm:gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-start gap-3 sm:gap-4 min-w-0">
+              <div class="size-10 sm:size-11 shrink-0 rounded-2xl bg-ac-sky/40 flex items-center justify-center">
                 <GlobeOutline class="size-5 text-ac-sky-dark" />
               </div>
-              <div>
-                <h3 class="text-lg font-bold tracking-tight text-foreground">{{ t('settings.languageTitle') }}</h3>
-                <p class="text-sm text-muted-foreground">{{ t('settings.languageDescription') }}</p>
+              <div class="min-w-0">
+                <h3 class="text-base sm:text-lg font-bold tracking-tight text-foreground">{{ t('settings.languageTitle') }}</h3>
+                <p class="text-xs sm:text-sm text-muted-foreground">{{ t('settings.languageDescription') }}</p>
               </div>
             </div>
-            <LocaleSwitcher />
+            <LocaleSwitcher class="w-full sm:w-auto" />
           </div>
         </AcCard>
 
         <AcCard padding="lg" rounded="2xl" class="mb-4">
-          <div class="flex gap-5">
-            <div class="size-11 shrink-0 rounded-2xl bg-ac-grass-light/40 flex items-center justify-center">
-              <span class="text-xl">🔔</span>
+          <div class="flex flex-col sm:flex-row gap-3 sm:gap-5">
+            <div class="size-10 sm:size-11 shrink-0 rounded-2xl bg-ac-grass-light/40 flex items-center justify-center">
+              <span class="text-lg sm:text-xl">🔔</span>
             </div>
-            <div class="flex-1 space-y-4">
+            <div class="flex-1 min-w-0 space-y-3 sm:space-y-4">
               <div>
-                <h3 class="text-lg font-bold tracking-tight text-foreground">{{ t('settings.details.soundTitle') }}</h3>
-                <p class="text-sm text-muted-foreground">{{ t('settings.details.soundDesc') }}</p>
+                <h3 class="text-base sm:text-lg font-bold tracking-tight text-foreground">{{ t('settings.details.soundTitle') }}</h3>
+                <p class="text-xs sm:text-sm text-muted-foreground">{{ t('settings.details.soundDesc') }}</p>
               </div>
-              <div class="flex items-center justify-between gap-4">
+              <div class="flex items-center justify-between gap-3">
                 <label class="text-sm font-bold text-foreground">{{ t('settings.details.soundEnable') }}</label>
-                <AcSwitch v-model="soundEnabled" />
+                <AcSwitch v-model="soundEnabled" class="shrink-0" />
               </div>
-              <div v-if="soundEnabled" class="flex items-center justify-between gap-4">
+              <div v-if="soundEnabled" class="flex items-center justify-between gap-3 flex-wrap">
                 <label class="text-sm font-bold text-foreground">{{ t('settings.details.soundLevel') }}</label>
-                <div class="w-40">
+                <div class="w-36 sm:w-40">
                   <AcSelect v-model="soundLevel" :options="soundLevelOptions" size="sm" />
                 </div>
               </div>
@@ -52,28 +52,28 @@
         </AcCard>
 
         <AcCard padding="lg" rounded="2xl">
-          <div class="flex gap-5">
-            <div class="size-11 shrink-0 rounded-2xl bg-ac-sun/40 flex items-center justify-center">
-              <span class="text-xl">🎨</span>
+          <div class="flex flex-col sm:flex-row gap-3 sm:gap-5">
+            <div class="size-10 sm:size-11 shrink-0 rounded-2xl bg-ac-sun/40 flex items-center justify-center">
+              <span class="text-lg sm:text-xl">🎨</span>
             </div>
-            <div class="flex-1 space-y-4">
+            <div class="flex-1 min-w-0 space-y-3 sm:space-y-4">
               <div>
-                <h3 class="text-lg font-bold tracking-tight text-foreground">{{ t('settings.details.themeTitle') }}</h3>
-                <p class="text-sm text-muted-foreground">{{ t('settings.details.themeDesc') }}</p>
+                <h3 class="text-base sm:text-lg font-bold tracking-tight text-foreground">{{ t('settings.details.themeTitle') }}</h3>
+                <p class="text-xs sm:text-sm text-muted-foreground">{{ t('settings.details.themeDesc') }}</p>
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <button v-for="opt in SKINS" :key="opt.value"
                   type="button"
-                  class="text-left p-4 rounded-2xl border-2 transition-all hover:-translate-y-0.5"
+                  class="text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all hover:-translate-y-0.5"
                   :class="skin === opt.value
                     ? 'border-primary bg-primary/10 shadow-md'
                     : 'border-border bg-card hover:border-primary/40'"
                   @click="setSkin(opt.value)">
-                  <div class="flex items-center justify-between mb-1">
-                    <span class="text-base font-bold text-foreground">{{ t(opt.labelKey) }}</span>
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-sm sm:text-base font-bold text-foreground">{{ t(opt.labelKey) }}</span>
                     <span v-if="skin === opt.value"
-                      class="inline-flex items-center gap-1 text-xs font-bold text-primary">
+                      class="inline-flex items-center gap-1 text-xs font-bold text-primary shrink-0">
                       <CheckmarkOutline class="size-4" /> {{ t('settings.details.current') }}
                     </span>
                   </div>
@@ -99,16 +99,16 @@
       <!-- 重命名设置 -->
       <div v-if="activeTab === 'rename'">
         <AcCard padding="lg" rounded="2xl">
-          <div class="flex gap-5">
-            <div class="size-11 shrink-0 rounded-2xl bg-ac-grass-light/40 flex items-center justify-center">
+          <div class="flex flex-col sm:flex-row gap-3 sm:gap-5">
+            <div class="size-10 sm:size-11 shrink-0 rounded-2xl bg-ac-grass-light/40 flex items-center justify-center">
               <CreateOutline class="size-5 text-ac-grass-dark" />
             </div>
-            <div class="flex-1 space-y-4">
+            <div class="flex-1 min-w-0 space-y-3 sm:space-y-4">
               <div>
-                <h3 class="text-lg font-bold tracking-tight text-foreground">{{ t('settings.details.renameTitle') }}</h3>
-                <p class="text-sm text-muted-foreground">{{ t('settings.details.renameDesc') }}</p>
+                <h3 class="text-base sm:text-lg font-bold tracking-tight text-foreground">{{ t('settings.details.renameTitle') }}</h3>
+                <p class="text-xs sm:text-sm text-muted-foreground">{{ t('settings.details.renameDesc') }}</p>
               </div>
-              <div class="rounded-2xl border-2 border-ac-sand bg-ac-cream/40 p-4 text-sm text-muted-foreground">
+              <div class="rounded-2xl border-2 border-ac-sand bg-ac-cream/40 p-3.5 sm:p-4 text-xs sm:text-sm text-muted-foreground break-words">
                 {{ t('settings.details.renameFormat') }}
               </div>
             </div>
@@ -119,22 +119,22 @@
       <!-- 调度器设置 -->
       <div v-if="activeTab === 'scheduler'">
         <AcCard padding="lg" rounded="2xl">
-          <div class="flex gap-5">
-            <div class="size-11 shrink-0 rounded-2xl bg-ac-sun/40 flex items-center justify-center">
+          <div class="flex flex-col sm:flex-row gap-3 sm:gap-5">
+            <div class="size-10 sm:size-11 shrink-0 rounded-2xl bg-ac-sun/40 flex items-center justify-center">
               <TimeOutline class="size-5 text-ac-sun-dark" />
             </div>
-            <div class="flex-1 space-y-4">
+            <div class="flex-1 min-w-0 space-y-3 sm:space-y-4">
               <div>
-                <h3 class="text-lg font-bold tracking-tight text-foreground">{{ t('settings.details.schedulerTitle') }}</h3>
-                <p class="text-sm text-muted-foreground">{{ t('settings.details.schedulerDesc') }}</p>
+                <h3 class="text-base sm:text-lg font-bold tracking-tight text-foreground">{{ t('settings.details.schedulerTitle') }}</h3>
+                <p class="text-xs sm:text-sm text-muted-foreground">{{ t('settings.details.schedulerDesc') }}</p>
               </div>
               <div class="space-y-4">
-                <div class="flex items-center justify-between">
-                  <div>
+                <div class="flex items-center justify-between gap-3">
+                  <div class="min-w-0">
                     <label class="text-sm font-bold text-foreground">{{ t('settings.details.schedulerEnable') }}</label>
                     <p class="text-xs text-muted-foreground">{{ schedulerForm.enabled ? t('common.enabled') : t('common.disabled') }}</p>
                   </div>
-                  <AcSwitch v-model="schedulerForm.enabled" />
+                  <AcSwitch v-model="schedulerForm.enabled" class="shrink-0" />
                 </div>
                 <AcButton variant="primary" :loading="saving.scheduler" @click="saveSchedulerSettings">
                   <template #icon><SaveOutline class="size-4" /></template>
@@ -149,14 +149,14 @@
       <!-- 网络代理 -->
       <div v-if="activeTab === 'network'">
         <AcCard padding="lg" rounded="2xl">
-          <div class="flex gap-5">
-            <div class="size-11 shrink-0 rounded-2xl bg-ac-sky/40 flex items-center justify-center">
+          <div class="flex flex-col sm:flex-row gap-3 sm:gap-5">
+            <div class="size-10 sm:size-11 shrink-0 rounded-2xl bg-ac-sky/40 flex items-center justify-center">
               <GlobeOutline class="size-5 text-ac-sky-dark" />
             </div>
-            <div class="flex-1 space-y-4">
+            <div class="flex-1 min-w-0 space-y-3 sm:space-y-4">
               <div>
-                <h3 class="text-lg font-bold tracking-tight text-foreground">{{ t('settings.details.proxyTitle') }}</h3>
-                <p class="text-sm text-muted-foreground">{{ t('settings.details.proxyDesc') }}</p>
+                <h3 class="text-base sm:text-lg font-bold tracking-tight text-foreground">{{ t('settings.details.proxyTitle') }}</h3>
+                <p class="text-xs sm:text-sm text-muted-foreground">{{ t('settings.details.proxyDesc') }}</p>
               </div>
               <div class="space-y-2">
                 <label class="text-sm font-bold text-foreground">{{ t('settings.details.proxyAddress') }}</label>
@@ -181,7 +181,7 @@
                     · {{ proxyForm.testResult.latency_ms }}ms
                   </span>
                 </div>
-                <div v-if="proxyForm.testResult.target" class="text-xs text-muted-foreground mt-1 font-num">
+                <div v-if="proxyForm.testResult.target" class="text-xs text-muted-foreground mt-1 font-num break-all">
                   {{ t('settings.details.probeTarget', { target: proxyForm.testResult.target }) }}
                 </div>
                 <div v-if="proxyForm.testResult.error" class="text-xs text-ac-heart-dark mt-1 break-all font-num">
@@ -199,29 +199,29 @@
       <!-- 用户设置 -->
       <div v-if="activeTab === 'user'">
         <AcCard padding="lg" rounded="2xl">
-          <div class="flex gap-5">
-            <div class="size-11 shrink-0 rounded-2xl bg-ac-leaf/30 flex items-center justify-center">
+          <div class="flex flex-col sm:flex-row gap-3 sm:gap-5">
+            <div class="size-10 sm:size-11 shrink-0 rounded-2xl bg-ac-leaf/30 flex items-center justify-center">
               <PersonCircleOutline class="size-5 text-ac-leaf-dark" />
             </div>
-            <div class="flex-1 space-y-4">
+            <div class="flex-1 min-w-0 space-y-3 sm:space-y-4">
               <div>
-                <h3 class="text-lg font-bold tracking-tight text-foreground">{{ t('settings.details.accountTitle') }}</h3>
-                <p class="text-sm text-muted-foreground">{{ t('settings.details.accountDesc') }}</p>
+                <h3 class="text-base sm:text-lg font-bold tracking-tight text-foreground">{{ t('settings.details.accountTitle') }}</h3>
+                <p class="text-xs sm:text-sm text-muted-foreground">{{ t('settings.details.accountDesc') }}</p>
               </div>
-              <div class="space-y-4">
-                <div class="space-y-2">
+              <div class="space-y-3.5 sm:space-y-4">
+                <div class="space-y-1.5 sm:space-y-2">
                   <label class="text-sm font-bold text-foreground">{{ t('settings.details.username') }}</label>
                   <AcInput :model-value="userForm.username" disabled />
                 </div>
-                <div class="space-y-2">
+                <div class="space-y-1.5 sm:space-y-2">
                   <label class="text-sm font-bold text-foreground">{{ t('settings.details.oldPassword') }}</label>
                   <AcInput v-model="userForm.oldPassword" type="password" :placeholder="t('settings.details.oldPasswordPlaceholder')" />
                 </div>
-                <div class="space-y-2">
+                <div class="space-y-1.5 sm:space-y-2">
                   <label class="text-sm font-bold text-foreground">{{ t('settings.details.newPassword') }}</label>
                   <AcInput v-model="userForm.newPassword" type="password" :placeholder="t('settings.details.newPasswordPlaceholder')" />
                 </div>
-                <div class="space-y-2">
+                <div class="space-y-1.5 sm:space-y-2">
                   <label class="text-sm font-bold text-foreground">{{ t('settings.details.confirmPassword') }}</label>
                   <AcInput v-model="userForm.confirmPassword" type="password" :placeholder="t('settings.details.confirmPasswordPlaceholder')" />
                 </div>
@@ -236,37 +236,37 @@
       </div>
 
       <!-- 系统信息 -->
-      <div v-if="activeTab === 'system'" class="space-y-4">
+      <div v-if="activeTab === 'system'" class="space-y-3 sm:space-y-4">
         <!-- 概览卡片 -->
-        <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
-          <AcCard hoverable padding="lg" rounded="2xl">
-            <div class="size-11 rounded-2xl bg-ac-grass-light/40 flex items-center justify-center mb-3">
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+          <AcCard hoverable padding="md" rounded="2xl">
+            <div class="size-9 sm:size-11 rounded-2xl bg-ac-grass-light/40 flex items-center justify-center mb-2.5 sm:mb-3">
               <CodeSlashOutline class="size-5 text-ac-grass-dark" />
             </div>
-            <div class="text-sm text-muted-foreground font-bold">{{ t('settings.details.systemVersion') }}</div>
-            <div class="text-xl font-bold mt-1 font-num">{{ systemInfo.version || '1.0.0' }}</div>
-            <div class="text-xs text-muted-foreground mt-1">{{ systemInfo.os }}/{{ systemInfo.arch }} · {{ systemInfo.goVersion }}</div>
+            <div class="text-xs sm:text-sm text-muted-foreground font-bold">{{ t('settings.details.systemVersion') }}</div>
+            <div class="text-lg sm:text-xl font-bold mt-1 font-num truncate">{{ systemInfo.version || '1.0.0' }}</div>
+            <div class="text-[11px] sm:text-xs text-muted-foreground mt-1 break-words">{{ systemInfo.os }}/{{ systemInfo.arch }} · {{ systemInfo.goVersion }}</div>
           </AcCard>
-          <AcCard hoverable padding="lg" rounded="2xl">
-            <div class="size-11 rounded-2xl bg-ac-leaf/30 flex items-center justify-center mb-3">
+          <AcCard hoverable padding="md" rounded="2xl">
+            <div class="size-9 sm:size-11 rounded-2xl bg-ac-leaf/30 flex items-center justify-center mb-2.5 sm:mb-3">
               <TimeOutline class="size-5 text-ac-leaf-dark" />
             </div>
-            <div class="text-sm text-muted-foreground font-bold">{{ t('settings.details.serviceUptime') }}</div>
-            <div class="text-xl font-bold mt-1 font-num">{{ systemInfo.uptime || t('settings.details.unknown') }}</div>
-            <div class="text-xs text-muted-foreground mt-1">{{ t('settings.details.hostUptime', { time: systemInfo.hostUptime || '—' }) }}</div>
+            <div class="text-xs sm:text-sm text-muted-foreground font-bold">{{ t('settings.details.serviceUptime') }}</div>
+            <div class="text-lg sm:text-xl font-bold mt-1 font-num truncate">{{ systemInfo.uptime || t('settings.details.unknown') }}</div>
+            <div class="text-[11px] sm:text-xs text-muted-foreground mt-1 break-words">{{ t('settings.details.hostUptime', { time: systemInfo.hostUptime || '—' }) }}</div>
           </AcCard>
-          <AcCard hoverable padding="lg" rounded="2xl">
-            <div class="size-11 rounded-2xl bg-ac-sky/40 flex items-center justify-center mb-3">
+          <AcCard hoverable padding="md" rounded="2xl" class="col-span-2 lg:col-span-1">
+            <div class="size-9 sm:size-11 rounded-2xl bg-ac-sky/40 flex items-center justify-center mb-2.5 sm:mb-3">
               <PulseOutline class="size-5 text-ac-sky-dark" />
             </div>
-            <div class="text-sm text-muted-foreground font-bold">Goroutines</div>
-            <div class="text-xl font-bold mt-1 font-num">{{ systemInfo.goroutines ?? '—' }}</div>
-            <div class="text-xs text-muted-foreground mt-1">{{ t('settings.details.goHeap', { size: fmtBytes(systemInfo.goMemory?.alloc), count: systemInfo.goMemory?.num_gc ?? 0 }) }}</div>
+            <div class="text-xs sm:text-sm text-muted-foreground font-bold">Goroutines</div>
+            <div class="text-lg sm:text-xl font-bold mt-1 font-num">{{ systemInfo.goroutines ?? '—' }}</div>
+            <div class="text-[11px] sm:text-xs text-muted-foreground mt-1">{{ t('settings.details.goHeap', { size: fmtBytes(systemInfo.goMemory?.alloc), count: systemInfo.goMemory?.num_gc ?? 0 }) }}</div>
           </AcCard>
         </div>
 
         <!-- 资源使用率 -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
           <AcCard hoverable padding="lg" rounded="2xl">
             <div class="flex items-center gap-2 mb-2">
               <div class="size-9 rounded-xl bg-ac-sun/40 flex items-center justify-center">

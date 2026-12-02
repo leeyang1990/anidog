@@ -15,7 +15,7 @@
           <span v-if="noResourceCount > 0" class="text-ac-sun-dark">· 未命中 {{ noResourceCount }}</span>
         </span>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
         <span class="text-xs text-muted-foreground font-bold">自动模式 <span class="text-ac-grass-dark">ON</span></span>
         <AcButton size="sm" variant="outline" @click="openManualSearch(0)">
           🔍 手动选种
@@ -34,7 +34,7 @@
     <p v-else-if="upgradeNeededCount > 0" class="text-xs text-muted-foreground">{{ seasonFinished ? '已完结，正在寻找符合偏好的完整合集；现有版本仍可播放。' : '追更中，已记录待升级项；确认完结后统一评估整季升级。' }}</p>
 
     <!-- 格子 -->
-    <div v-if="effectiveCount > 0" class="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
+    <div v-if="effectiveCount > 0" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-1.5 sm:gap-2">
       <button v-for="ep in episodeStatusList" :key="ep.episode_number"
         class="aspect-square rounded-xl border-2 flex flex-col items-center justify-center text-xs transition-all relative hover:-translate-y-0.5"
         :class="cellClass(ep)"

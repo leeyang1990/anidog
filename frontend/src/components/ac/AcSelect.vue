@@ -95,13 +95,20 @@ function updatePosition() {
   const menu = menuEl.value
   if (!trig || !menu) return
   const r = trig.getBoundingClientRect()
-  menu.style.minWidth = `${r.width}px`
-  const mh = menu.offsetHeight
+  const vw = window.innerWidth
   const vh = window.innerHeight
+  const maxW = Math.max(120, vw - 16)
+  const minW = Math.min(r.width, maxW)
+  menu.style.minWidth = `${minW}px`
+  menu.style.maxWidth = `${maxW}px`
+  const mw = menu.offsetWidth
+  const mh = menu.offsetHeight
   let top = r.bottom + 4
   let left = r.left
-  if (top + mh > vh - 8) top = r.top - mh - 4
-  menuStyle.value = { top: `${top}px`, left: `${left}px`, minWidth: `${r.width}px` }
+  if (top + mh > vh - 8) top = Math.max(8, r.top - mh - 4)
+  if (left + mw > vw - 8) left = Math.max(8, vw - mw - 8)
+  if (left < 8) left = 8
+  menuStyle.value = { top: `${top}px`, left: `${left}px`, minWidth: `${minW}px`, maxWidth: `${maxW}px` }
 }
 
 function select(opt) {

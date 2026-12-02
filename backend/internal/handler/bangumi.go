@@ -44,12 +44,12 @@ func (h *BangumiHandler) Trending(c *gin.Context) {
 	results, total, err := h.bangumiSvc.GetTrending(c.Request.Context(), limit, offset)
 	if err != nil {
 		zap.L().Error("获取热门趋势失败", zap.Error(err))
-		c.JSON(http.StatusOK, gin.H{"total": 0, "results": []interface{}{}})
+		c.JSON(http.StatusBadGateway, gin.H{"detail": "获取 Bangumi 热门番剧失败，请检查网络或代理设置"})
 		return
 	}
 
 	subMap := h.animeSvc.GetSubscriptionMap(c.Request.Context())
-	var output []model.BangumiAnimeWithStatus
+	output := make([]model.BangumiAnimeWithStatus, 0, len(results))
 	for _, item := range results {
 		entry := model.BangumiAnimeWithStatus{BangumiAnime: item}
 		if sub, ok := subMap[item.ID]; ok {
@@ -100,12 +100,12 @@ func (h *BangumiHandler) Discover(c *gin.Context) {
 	results, total, err := h.bangumiSvc.Discover(c.Request.Context(), opts)
 	if err != nil {
 		zap.L().Error("Bangumi 发现失败", zap.Error(err))
-		c.JSON(http.StatusOK, gin.H{"total": 0, "results": []interface{}{}})
+		c.JSON(http.StatusBadGateway, gin.H{"detail": "获取 Bangumi 番剧数据失败，请检查网络或代理设置"})
 		return
 	}
 
 	subMap := h.animeSvc.GetSubscriptionMap(c.Request.Context())
-	var output []model.BangumiAnimeWithStatus
+	output := make([]model.BangumiAnimeWithStatus, 0, len(results))
 	for _, item := range results {
 		entry := model.BangumiAnimeWithStatus{BangumiAnime: item}
 		if sub, ok := subMap[item.ID]; ok {

@@ -5,25 +5,25 @@
         <div class="ui-mask absolute inset-0 bg-ac-night/40 backdrop-blur-sm" @click="onMaskClick" />
         <div
           ref="drawerEl"
-          class="ui-overlay relative bg-card text-card-foreground border-2 border-ac-sand h-full flex flex-col overflow-hidden"
-          :class="placement === 'right' ? 'rounded-l-[32px] border-r-0' : 'rounded-r-[32px] border-l-0'"
-          :style="{ width: width, maxWidth: '92vw' }"
+          class="ui-overlay relative bg-card text-card-foreground border-2 border-ac-sand h-[100dvh] flex flex-col overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+          :class="placement === 'right' ? 'rounded-l-3xl sm:rounded-l-[32px] border-r-0' : 'rounded-r-3xl sm:rounded-r-[32px] border-l-0'"
+          :style="{ width: width, maxWidth: '94vw' }"
         >
-          <div v-if="title || $slots.header" class="ui-divider-bottom px-6 py-4 border-b-2 border-dashed border-ac-sand flex items-center justify-between gap-3">
+          <div v-if="title || $slots.header" class="ui-divider-bottom px-4 py-3.5 sm:px-6 sm:py-4 border-b-2 border-dashed border-ac-sand flex items-center justify-between gap-3 shrink-0">
             <slot name="header">
-              <h2 class="text-base font-bold text-foreground truncate">{{ title }}</h2>
+              <h2 class="text-sm sm:text-base font-bold text-foreground truncate">{{ title }}</h2>
             </slot>
             <button
               type="button"
-              class="shrink-0 size-9 rounded-full bg-ac-heart text-white flex items-center justify-center font-bold text-lg shadow-md hover:bg-ac-heart-dark transition-colors"
+              class="shrink-0 size-8 sm:size-9 rounded-full bg-ac-heart text-white flex items-center justify-center font-bold text-lg shadow-md hover:bg-ac-heart-dark transition-colors"
               @click="close"
               :aria-label="t('common.close')"
             >×</button>
           </div>
-          <div class="flex-1 overflow-y-auto px-6 py-5">
+          <div class="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
             <slot />
           </div>
-          <div v-if="$slots.footer" class="ui-divider px-6 py-4 border-t-2 border-dashed border-ac-sand bg-ac-cream/30">
+          <div v-if="$slots.footer" class="ui-divider px-4 py-3 sm:px-6 sm:py-4 border-t-2 border-dashed border-ac-sand bg-ac-cream/30 shrink-0">
             <slot name="footer" />
           </div>
         </div>

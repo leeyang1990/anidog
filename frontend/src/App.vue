@@ -37,6 +37,17 @@ onMounted(async () => {
 </script>
 
 <style>
-html, body { margin: 0; padding: 0; height: 100%; width: 100%; }
-#app { height: 100vh; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+#app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: 100%;
+}
 </style>

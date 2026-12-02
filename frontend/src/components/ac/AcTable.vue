@@ -1,12 +1,12 @@
 <template>
-  <div class="ac-table-wrap ui-table overflow-x-auto rounded-3xl border-2 border-ac-sand bg-card">
-    <table class="w-full text-sm">
+  <div class="ac-table-wrap ui-table overflow-x-auto rounded-2xl sm:rounded-3xl border-2 border-ac-sand bg-card">
+    <table class="w-full text-xs sm:text-sm">
       <thead>
         <tr class="bg-ac-sand/50 text-left">
           <th
             v-for="col in columns"
             :key="col.key"
-            class="px-4 py-3 font-bold text-foreground tracking-tight whitespace-nowrap"
+            class="px-3 py-2.5 sm:px-4 sm:py-3 font-bold text-foreground tracking-tight whitespace-nowrap"
             :class="[col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left', col.headerClass]"
             :style="col.width ? { width: col.width } : undefined"
           >
@@ -23,7 +23,7 @@
           <td
             v-for="col in columns"
             :key="col.key"
-            class="px-4 py-3 align-middle"
+            class="px-3 py-2.5 sm:px-4 sm:py-3 align-middle"
             :class="[col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left', col.cellClass]"
           >
             <slot :name="`cell-${col.key}`" :row="row" :index="i" :value="row[col.key]">

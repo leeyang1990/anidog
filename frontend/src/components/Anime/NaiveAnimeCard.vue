@@ -3,10 +3,10 @@
     class="ui-panel group relative flex flex-col overflow-hidden rounded-xl border border-border/60 bg-card cursor-pointer transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-1 hover:border-ac-grass/40 hover:shadow-lg"
     @click="$emit('click')"
   >
-    <!-- 删除按钮 (hover 显示) -->
+    <!-- 删除按钮 (桌面 hover 显示，移动端常显) -->
     <button
       type="button"
-      class="absolute top-2 right-2 z-10 flex size-7 items-center justify-center rounded-full bg-card/85 text-muted-foreground opacity-0 shadow-sm backdrop-blur-md transition-all hover:bg-ac-heart hover:text-white group-hover:opacity-100"
+      class="absolute top-2 right-2 z-10 flex size-7 items-center justify-center rounded-full bg-card/85 text-muted-foreground opacity-90 shadow-sm backdrop-blur-md transition-all hover:bg-ac-heart hover:text-white md:opacity-0 md:group-hover:opacity-100"
       title="从追番列表移除"
       @click.stop="handleDelete"
     >
@@ -32,16 +32,16 @@
 
       <!-- Bottom gradient + title -->
       <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ac-night/85 to-transparent pointer-events-none" />
-      <div class="absolute inset-x-0 bottom-0 p-3">
-        <h3 class="text-sm font-bold text-white line-clamp-2">{{ anime.title }}</h3>
-        <span class="text-xs text-white/80 mt-1 inline-block font-num">{{ episodeText }}</span>
+      <div class="absolute inset-x-0 bottom-0 p-2 sm:p-3">
+        <h3 class="text-xs sm:text-sm font-bold text-white line-clamp-2 leading-snug">{{ anime.title }}</h3>
+        <span class="text-[11px] sm:text-xs text-white/80 mt-0.5 sm:mt-1 inline-block font-num">{{ episodeText }}</span>
       </div>
     </div>
 
     <!-- Info bar -->
-    <div class="flex items-center justify-between px-3 py-2 text-xs font-bold text-muted-foreground">
-      <span>{{ statusText }}</span>
-      <span v-if="anime.air_weekday != null">{{ WEEKDAY_NAMES[anime.air_weekday] || '' }}</span>
+    <div class="flex items-center justify-between gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-muted-foreground">
+      <span class="truncate">{{ statusText }}</span>
+      <span v-if="anime.air_weekday != null" class="shrink-0">{{ WEEKDAY_NAMES[anime.air_weekday] || '' }}</span>
     </div>
   </div>
 </template>

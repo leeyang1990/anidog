@@ -22,30 +22,30 @@
 
     <template v-else>
       <!-- Stats: 4 cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-4 sm:mb-6">
         <AcCard v-for="stat in statCards" :key="stat.label" hoverable padding="md" rounded="2xl">
-          <div class="flex items-center gap-2 mb-3">
-            <div class="size-9 rounded-2xl flex items-center justify-center" :class="stat.iconBg">
-              <component :is="stat.icon" class="size-5" :class="stat.iconColor" />
+          <div class="flex items-center gap-2 mb-2 sm:mb-3 min-w-0">
+            <div class="size-8 sm:size-9 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0" :class="stat.iconBg">
+              <component :is="stat.icon" class="size-4 sm:size-5" :class="stat.iconColor" />
             </div>
-            <span class="text-sm font-bold text-muted-foreground">{{ stat.label }}</span>
+            <span class="text-xs sm:text-sm font-bold text-muted-foreground truncate">{{ stat.label }}</span>
           </div>
-          <div class="text-3xl font-bold tracking-tight font-num text-foreground"><AcCountUp :value="stat.value" from-zero /></div>
-          <div v-if="stat.sub" class="text-xs text-muted-foreground mt-1">{{ stat.sub }}</div>
+          <div class="text-2xl sm:text-3xl font-bold tracking-tight font-num text-foreground"><AcCountUp :value="stat.value" from-zero /></div>
+          <div v-if="stat.sub" class="text-[11px] sm:text-xs text-muted-foreground mt-1 truncate">{{ stat.sub }}</div>
         </AcCard>
       </div>
 
       <!-- Charts -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4 mb-4 sm:mb-6">
         <AcCard padding="lg" rounded="2xl" class="lg:col-span-2">
-          <h3 class="text-base font-bold tracking-tight mb-4 text-foreground">{{ t('pages.dashboard.recent7') }}</h3>
-          <div class="h-64">
+          <h3 class="text-sm sm:text-base font-bold tracking-tight mb-3 sm:mb-4 text-foreground">{{ t('pages.dashboard.recent7') }}</h3>
+          <div class="h-52 sm:h-64">
             <Line v-if="chartData" :data="chartData" :options="chartOptions" />
           </div>
         </AcCard>
         <AcCard padding="lg" rounded="2xl">
-          <h3 class="text-base font-bold tracking-tight mb-4 text-foreground">{{ t('pages.dashboard.statusDistribution') }}</h3>
-          <div class="h-64 flex items-center justify-center">
+          <h3 class="text-sm sm:text-base font-bold tracking-tight mb-3 sm:mb-4 text-foreground">{{ t('pages.dashboard.statusDistribution') }}</h3>
+          <div class="h-52 sm:h-64 flex items-center justify-center">
             <Doughnut v-if="doughnutData && hasAnyDownload" :data="doughnutData" :options="doughnutOptions" />
             <AcEmpty v-else :title="t('pages.dashboard.noDownloads')" :description="t('pages.dashboard.noDownloadsDesc')" />
           </div>
@@ -54,13 +54,37 @@
 
       <!-- Recent downloads -->
       <AcCard padding="none" rounded="2xl">
-        <div class="px-6 pt-5 pb-3 flex items-center justify-between">
-          <h3 class="text-base font-bold tracking-tight text-foreground">{{ t('pages.dashboard.recent') }}</h3>
-          <router-link to="/downloads" class="text-xs text-ac-grass-dark hover:underline font-bold">
+        <div class="px-4 sm:px-6 pt-4 sm:pt-5 pb-3 flex items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-bold tracking-tight text-foreground">{{ t('pages.dashboard.recent') }}</h3>
+          <router-link to="/downloads" class="text-xs text-ac-grass-dark hover:underline font-bold shrink-0">
             {{ t('pages.dashboard.viewAll') }}
           </router-link>
         </div>
-        <div class="overflow-x-auto">
+
+        <!-- Mobile card list -->
+        <div v-if="recentDownloads.length" class="md:hidden divide-y-2 divide-dashed divide-ac-sand border-t-2 border-dashed border-ac-sand">
+          <div v-for="dl in recentDownloads" :key="`m-${dl.id}`" class="px-4 py-3 space-y-2">
+            <div class="text-sm font-bold text-foreground line-clamp-2 break-words leading-snug" :title="dl.name">
+              {{ dl.name }}
+            </div>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <AcTag :variant="dl.status === 'failed' && downloadOutcome(dl) !== 'error' ? 'sun' : statusVariant(dl.status)" size="sm">
+                  {{ dl.status === 'failed' ? t(`pages.downloads.outcome_${downloadOutcome(dl)}`) : statusText(dl.status) }}
+                </AcTag>
+                <AcTag variant="wood" size="sm">{{ sourceShort(dl) }}</AcTag>
+              </div>
+              <div class="flex items-center gap-2 text-xs text-muted-foreground font-num">
+                <span>{{ formatSize(dl.total_bytes || dl.downloaded_bytes) }}</span>
+                <span>·</span>
+                <span>{{ formatTime(dl.updated_at) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop table -->
+        <div class="hidden md:block overflow-x-auto">
           <table class="w-full">
             <thead>
               <tr class="border-y-2 border-dashed border-ac-sand text-left text-xs text-muted-foreground bg-ac-sand/30">
@@ -87,8 +111,8 @@
               </tr>
             </tbody>
           </table>
-          <AcEmpty v-if="!recentDownloads.length" :title="t('pages.dashboard.emptyTitle')" :description="t('pages.dashboard.emptyDesc')" class="py-8" />
         </div>
+        <AcEmpty v-if="!recentDownloads.length" :title="t('pages.dashboard.emptyTitle')" :description="t('pages.dashboard.emptyDesc')" class="py-8" />
       </AcCard>
     </template>
   </div>

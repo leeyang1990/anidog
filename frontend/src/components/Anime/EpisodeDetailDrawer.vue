@@ -32,7 +32,7 @@
               <span class="font-num text-muted-foreground">{{ formatSize(d.total_bytes || d.downloaded_bytes) }}</span>
               <span class="ml-auto text-muted-foreground font-num">{{ formatTime(d.completed_at || d.updated_at) }}</span>
             </div>
-            <div class="truncate" :title="d.name">{{ d.name }}</div>
+            <div class="line-clamp-2 break-words" :title="d.name">{{ d.name }}</div>
             <div v-if="d.scope === 'season'" class="text-muted-foreground pt-1">
               来自合集（第 {{ d.episode_start }}–{{ d.episode_end }} 集），大小为整个合集。
               <router-link to="/downloads" class="text-ac-grass-dark hover:underline font-bold">管理合集任务 →</router-link>
@@ -79,7 +79,7 @@
             <div class="flex items-center gap-2">
               <AcTag :variant="downloadOutcome(d) === 'error' ? 'heart' : 'sun'" size="sm">{{ sourceLabel(d.source) }} · {{ t(`pages.downloads.outcome_${downloadOutcome(d)}`) }}</AcTag>
             </div>
-            <div class="truncate" :title="d.name">{{ d.name }}</div>
+            <div class="line-clamp-2 break-words" :title="d.name">{{ d.name }}</div>
             <DownloadTaskDescription :task="d" :t="t" />
             <div class="flex gap-2 pt-1">
               <button class="text-ac-grass-dark hover:underline font-bold" @click="retryDownload(d)">重试</button>

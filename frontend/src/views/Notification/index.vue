@@ -11,8 +11,8 @@
 
     <div v-if="loading" class="flex justify-center py-12"><AcSpinner :size="48" /></div>
 
-    <div v-else-if="channels.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      <AcCard v-for="ch in channels" :key="ch.id" hoverable padding="lg" rounded="2xl">
+    <div v-else-if="channels.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+      <AcCard v-for="ch in channels" :key="ch.id" hoverable padding="md" rounded="2xl">
         <div class="flex items-center gap-3">
           <div class="size-10 rounded-2xl bg-ac-grass-light/40 flex items-center justify-center text-ac-grass-dark shrink-0">
             <NotificationsOutline class="size-5" />

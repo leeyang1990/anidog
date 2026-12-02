@@ -4,7 +4,7 @@
     <span class="sr-only">{{ t('common.language') }}</span>
     <select
       :value="locale"
-      class="h-9 max-w-[9.5rem] appearance-none rounded-xl border-2 border-ac-sand bg-card pl-2 pr-7 text-xs font-bold text-foreground outline-none transition-colors hover:border-primary/50 focus:border-primary"
+      class="h-9 flex-1 min-w-0 sm:flex-initial sm:max-w-[9.5rem] appearance-none rounded-xl border-2 border-ac-sand bg-card pl-2 pr-7 text-xs font-bold text-foreground outline-none transition-colors hover:border-primary/50 focus:border-primary"
       @change="changeLocale"
     >
       <option v-for="option in localeOptions" :key="option.value" :value="option.value">

@@ -934,6 +934,35 @@
   }
 }
 
+/* 移动端横向滚动隐藏滚动条 + 防溢出通用兜底 */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  p, h1, h2, h3, h4, td, th, code {
+    overflow-wrap: anywhere;
+  }
+  /* 防止 iOS Safari 聚焦小于 16px 输入框时自动缩放视口 */
+  input[type="text"],
+  input[type="search"],
+  input[type="password"],
+  input[type="email"],
+  input[type="url"],
+  input[type="number"],
+  textarea {
+    font-size: 16px;
+  }
+}
+
 /* ─────────────────────────────────────────────────────────────────────────
  * classic（清爽）皮肤：业务代码用了 361 处硬编码 ac-* class，本来
  * 切皮肤只换 4 个 HSL 槽位是不够的。下面这一大段是"在 classic 皮肤

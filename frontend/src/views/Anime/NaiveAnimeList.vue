@@ -19,23 +19,30 @@
       </template>
     </AcPageHeader>
 
-    <AcCard padding="md" rounded="2xl" class="mb-6">
-      <div class="flex items-center gap-2 flex-wrap">
-        <div class="flex-1 min-w-[200px]">
-          <AcInput v-model="searchQuery" :placeholder="isMobile ? t('pages.animeList.searchShort') : t('pages.animeList.search')" size="md" clearable @keyup-enter="fetchAnimeList">
-            <template #prefix><SearchOutline class="size-4" /></template>
-          </AcInput>
+    <AcCard padding="md" rounded="2xl" class="mb-4 sm:mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+        <div class="flex items-center gap-2 flex-1 min-w-0">
+          <div class="flex-1 min-w-0">
+            <AcInput v-model="searchQuery" :placeholder="isMobile ? t('pages.animeList.searchShort') : t('pages.animeList.search')" size="md" clearable @keyup-enter="fetchAnimeList">
+              <template #prefix><SearchOutline class="size-4" /></template>
+            </AcInput>
+          </div>
+          <AcButton class="sm:hidden shrink-0" variant="primary" :loading="loading" @click="fetchAnimeList">
+            <template #icon><SearchOutline class="size-4" /></template>
+          </AcButton>
         </div>
-        <div class="w-32">
-          <AcSelect v-model="statusFilter" :options="statusOptions" :placeholder="t('pages.animeList.status')" />
+        <div class="grid grid-cols-2 sm:flex items-center gap-2">
+          <div class="sm:w-32">
+            <AcSelect v-model="statusFilter" :options="statusOptions" :placeholder="t('pages.animeList.status')" />
+          </div>
+          <div class="sm:w-40">
+            <AcSelect v-model="sortBy" :options="sortOptions" :placeholder="t('pages.animeList.sort')" />
+          </div>
+          <AcButton class="hidden sm:inline-flex shrink-0" variant="primary" :loading="loading" @click="fetchAnimeList">
+            <template #icon><SearchOutline class="size-4" /></template>
+            <span>{{ t('common.search') }}</span>
+          </AcButton>
         </div>
-        <div class="w-40">
-          <AcSelect v-model="sortBy" :options="sortOptions" :placeholder="t('pages.animeList.sort')" />
-        </div>
-        <AcButton variant="primary" :loading="loading" @click="fetchAnimeList">
-          <template #icon><SearchOutline class="size-4" /></template>
-          <span v-if="!isMobile">{{ t('common.search') }}</span>
-        </AcButton>
       </div>
     </AcCard>
 
@@ -108,9 +115,9 @@ const sortOptions = computed(() => [
 ])
 
 const gridClasses = computed(() => {
-  if (isMobile.value) return 'grid grid-cols-2 gap-3'
+  if (isMobile.value) return 'grid grid-cols-2 gap-2.5'
   if (isTablet.value) return 'grid grid-cols-3 gap-4'
-  return 'grid gap-4'
+  return 'anime-auto-grid grid gap-4'
 })
 
 const totalPages = computed(() => Math.ceil(totalAnime.value / pagination.value.pageSize))
@@ -159,7 +166,7 @@ onMounted(fetchAnimeList)
 </script>
 
 <style scoped>
-.grid {
+.anime-auto-grid {
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
 }
 </style>

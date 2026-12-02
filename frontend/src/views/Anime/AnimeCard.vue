@@ -34,14 +34,14 @@
           </AcStamp>
         </div>
 
-        <!-- 追番按钮（悬浮） -->
+        <!-- 追番按钮（桌面悬浮显示，移动端常显便于触控） -->
         <div
           v-if="!item.is_subscribed"
-          class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ac-night/65 to-transparent p-1.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100"
+          class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ac-night/70 to-transparent p-1.5 opacity-100 transition-opacity duration-200 md:opacity-0 md:group-hover:opacity-100 group-focus-within:opacity-100"
         >
           <button
             type="button"
-            class="relative h-6 w-full rounded-lg bg-ac-grass/95 text-[10.5px] font-bold text-white shadow-sm transition-colors hover:bg-ac-grass-dark active:translate-y-px"
+            class="relative h-7 sm:h-6 w-full rounded-lg bg-ac-grass/95 text-[11px] sm:text-[10.5px] font-bold text-white shadow-sm transition-colors hover:bg-ac-grass-dark active:translate-y-px"
             @click.stop="onSubscribe(item)"
           >
             + 追番

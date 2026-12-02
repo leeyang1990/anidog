@@ -1,6 +1,6 @@
 <template>
   <Teleport to="body">
-    <div class="ac-toast-container fixed top-4 left-1/2 -translate-x-1/2 z-[2000] flex flex-col items-center gap-2 pointer-events-none w-[min(92vw,420px)]">
+    <div class="ac-toast-container fixed top-[max(1rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-[2000] flex flex-col items-center gap-2 pointer-events-none w-[min(92vw,420px)]">
       <transition-group name="ac-toast">
         <div
           v-for="t in state.list"

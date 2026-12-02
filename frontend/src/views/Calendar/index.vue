@@ -12,21 +12,21 @@
     <div v-if="loading" class="flex justify-center py-16"><AcSpinner :size="48" /></div>
 
     <template v-else>
-      <div v-if="source !== 'bangumi'" role="status" class="mb-5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <div v-if="source !== 'bangumi'" role="status" class="mb-4 sm:mb-5 rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-700/60 dark:text-amber-200 px-3.5 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm text-amber-900">
         {{ source === 'cache' ? t('pages.calendar.cached', { time: updatedAt }) : t('pages.calendar.local', { start: weekStart, end: weekEnd }) }}
       </div>
       <!-- 星期选择器 -->
-      <nav class="flex gap-2 mb-6 overflow-x-auto pb-2">
+      <nav class="flex gap-1.5 sm:gap-2 mb-4 sm:mb-6 overflow-x-auto no-scrollbar pb-1">
         <button v-for="day in calendarData" :key="day.weekday"
           type="button"
-          class="flex flex-col items-center px-5 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all duration-150 shrink-0 min-w-[80px] border-2 active:translate-y-[2px]"
+          class="flex flex-col items-center px-3.5 sm:px-5 py-2 sm:py-3 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-150 shrink-0 min-w-[68px] sm:min-w-[80px] border-2 active:translate-y-[2px]"
           :class="activeDay === day.weekday
             ? 'bg-ac-grass text-white border-ac-grass-dark shadow-sm'
             : 'bg-card border-ac-sand text-muted-foreground hover:border-ac-grass'"
           @click="selectDay(day.weekday)">
           <span>{{ weekdayName(day.weekday) }}</span>
           <span v-if="day.isToday" class="text-[10px] mt-0.5 px-1.5 rounded-full bg-ac-sun text-ac-night">{{ t('pages.calendar.today') }}</span>
-          <span class="text-xs mt-1 opacity-70 font-num">
+          <span class="text-[11px] sm:text-xs mt-1 opacity-70 font-num">
             <i18n-t keypath="pages.calendar.itemCount" scope="global">
               <template #count><AcCountUp :value="day.items.length" :duration="420" from-zero /></template>
             </i18n-t>

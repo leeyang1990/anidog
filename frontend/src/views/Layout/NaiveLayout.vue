@@ -1,5 +1,5 @@
 <template>
-  <div class="desktop-shell flex h-screen bg-background ac-grass-pattern">
+  <div class="desktop-shell flex h-[100dvh] w-full overflow-hidden bg-background ac-grass-pattern">
     <!-- Mobile overlay -->
     <div
       v-if="isMobile && !collapsed"
@@ -10,19 +10,31 @@
     <!-- Sidebar -->
     <aside
       class="desktop-sidebar flex flex-col bg-sidebar shrink-0 z-50 transition-all duration-300 border-r-2 border-ac-sand"
-      :data-collapsed="collapsed"
+      :data-collapsed="isMobile ? false : collapsed"
       :class="[
-        collapsed ? 'w-16' : 'w-64',
-        isMobile ? 'fixed inset-y-0 left-0' : ''
+        isMobile
+          ? 'fixed inset-y-0 left-0 w-64 max-w-[82vw] shadow-xl pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]'
+          : (collapsed ? 'w-16' : 'w-64'),
+        isMobile && collapsed ? '-translate-x-full pointer-events-none' : 'translate-x-0'
       ]"
-      :style="isMobile && collapsed ? { transform: 'translateX(-100%)' } : {}"
     >
       <!-- Logo -->
-      <div class="h-16 flex items-center px-4 border-b-2 border-dashed border-ac-sand shrink-0">
-        <div class="size-10 rounded-2xl bg-ac-grass-light/50 border-2 border-ac-grass flex items-center justify-center shrink-0 shadow-sm">
-          <img src="@/assets/logo.svg" alt="AniDog" class="size-7" />
+      <div class="h-14 md:h-16 flex items-center justify-between px-4 border-b-2 border-dashed border-ac-sand shrink-0">
+        <div class="flex items-center min-w-0">
+          <div class="size-9 md:size-10 rounded-2xl bg-ac-grass-light/50 border-2 border-ac-grass flex items-center justify-center shrink-0 shadow-sm">
+            <img src="@/assets/logo.svg" alt="Anidog" class="size-6 md:size-7" />
+          </div>
+          <span v-if="!collapsed || isMobile" class="ml-3 text-lg font-bold text-sidebar-foreground whitespace-nowrap tracking-tight">Anidog</span>
         </div>
-        <span v-if="!collapsed" class="ml-3 text-lg font-bold text-sidebar-foreground whitespace-nowrap tracking-tight">AniDog</span>
+        <button
+          v-if="isMobile"
+          type="button"
+          class="size-8 rounded-xl hover:bg-ac-sand/60 text-muted-foreground flex items-center justify-center shrink-0"
+          @click="collapsed = true"
+          aria-label="Close navigation"
+        >
+          <CloseOutline class="size-5" />
+        </button>
       </div>
 
       <!-- Navigation -->
@@ -40,9 +52,14 @@
           @click="navigateTo(item.route)"
         >
           <component :is="item.icon" class="size-5 shrink-0 transition-transform group-hover:scale-110" />
-          <span v-if="!collapsed" class="truncate">{{ item.label }}</span>
+          <span v-if="!collapsed || isMobile" class="truncate">{{ item.label }}</span>
         </a>
       </nav>
+
+      <!-- Mobile locale switcher inside drawer -->
+      <div v-if="isMobile" class="px-3 pb-2 shrink-0 sm:hidden">
+        <LocaleSwitcher class="w-full" />
+      </div>
 
       <!-- User section -->
       <div class="border-t-2 border-dashed border-ac-sand p-3 shrink-0">
@@ -52,7 +69,7 @@
               <div class="size-9 rounded-full bg-ac-sun/40 border-2 border-ac-sun flex items-center justify-center text-ac-night text-sm font-bold shrink-0">
                 {{ authStore.user?.username?.charAt(0)?.toUpperCase() || 'U' }}
               </div>
-              <div v-if="!collapsed" class="ml-2.5 flex-1 min-w-0">
+              <div v-if="!collapsed || isMobile" class="ml-2.5 flex-1 min-w-0">
                 <p class="text-sm font-bold text-sidebar-foreground truncate leading-tight">{{ authStore.user?.username || t('account.user') }}</p>
                 <span class="text-xs text-sidebar-muted-foreground">{{ authStore.user?.is_admin ? t('account.admin') : t('account.resident') }}</span>
               </div>
@@ -63,17 +80,19 @@
     </aside>
 
     <!-- Main area -->
-    <div class="flex-1 flex flex-col min-w-0">
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
       <!-- Top bar -->
-      <header class="desktop-toolbar h-16 border-b-2 border-ac-sand bg-card/80 backdrop-blur-sm flex items-center gap-3 px-4 md:px-6 shrink-0">
+      <header class="desktop-toolbar min-h-14 md:h-16 pt-[env(safe-area-inset-top)] border-b-2 border-ac-sand bg-card/85 backdrop-blur-sm flex items-center gap-2 sm:gap-3 px-3 sm:px-4 md:px-6 shrink-0">
         <button
-          class="size-9 rounded-2xl hover:bg-ac-sand/60 text-muted-foreground transition-colors flex items-center justify-center"
+          type="button"
+          class="size-9 rounded-2xl hover:bg-ac-sand/60 text-muted-foreground transition-colors flex items-center justify-center shrink-0"
           @click="collapsed = !collapsed"
+          aria-label="Toggle menu"
         >
           <MenuOutline class="size-5" />
         </button>
 
-        <h2 class="text-base font-bold text-foreground tracking-tight hidden sm:block">{{ pageTitle }}</h2>
+        <h2 class="text-sm sm:text-base font-bold text-foreground tracking-tight truncate min-w-0">{{ pageTitle }}</h2>
 
         <div class="flex-1" />
 
@@ -89,10 +108,21 @@
           </AcInput>
         </div>
 
+        <!-- Mobile Search shortcut -->
+        <button
+          type="button"
+          class="md:hidden size-9 rounded-2xl hover:bg-ac-sand/60 text-muted-foreground transition-colors flex items-center justify-center shrink-0"
+          @click="router.push('/search')"
+          :title="t('nav.search')"
+        >
+          <SearchOutline class="size-5" />
+        </button>
+
         <LocaleSwitcher class="hidden sm:inline-flex" />
 
         <button
-          class="size-9 rounded-2xl hover:bg-ac-sand/60 text-muted-foreground transition-colors flex items-center justify-center"
+          type="button"
+          class="size-9 rounded-2xl hover:bg-ac-sand/60 text-muted-foreground transition-colors flex items-center justify-center shrink-0"
           @click="toggleTheme"
           :title="isDark ? t('nav.switchLight') : t('nav.switchDark')"
         >
@@ -102,13 +132,33 @@
       </header>
 
       <!-- Content -->
-      <main class="desktop-content flex-1 overflow-y-auto p-4 md:p-6">
+      <main class="desktop-content flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-4 md:p-6 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-6">
         <router-view v-slot="{ Component, route }">
           <transition :name="routeTransitionName(route)" mode="out-in">
             <component :is="Component" />
           </transition>
         </router-view>
       </main>
+
+      <!-- Mobile bottom navigation bar -->
+      <nav
+        aria-label="Mobile navigation"
+        class="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 z-30 bg-card/95 backdrop-blur-md border-t-2 border-ac-sand px-1.5 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] grid grid-cols-5 gap-1 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"
+      >
+        <button
+          v-for="tab in mobileBottomTabs"
+          :key="tab.key"
+          type="button"
+          class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl transition-colors min-w-0"
+          :class="activeKey === tab.key
+            ? 'text-ac-grass-dark bg-ac-grass-light/25 font-bold'
+            : 'text-muted-foreground active:bg-ac-sand/50'"
+          @click="navigateTo(tab.route)"
+        >
+          <component :is="tab.icon" class="size-5 shrink-0" />
+          <span class="text-[10px] leading-tight truncate max-w-full px-0.5">{{ tab.label }}</span>
+        </button>
+      </nav>
     </div>
   </div>
 </template>
@@ -119,7 +169,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
 import { useResponsive } from '../../composables/useResponsive'
 import {
-  MenuOutline, SearchOutline, SunnyOutline, MoonOutline,
+  MenuOutline, CloseOutline, SearchOutline, SunnyOutline, MoonOutline,
   HomeOutline, FilmOutline, DownloadOutline, SettingsOutline,
   CalendarOutline, LogoRss, NotificationsOutline,
   LibraryOutline, CodeSlashOutline,
@@ -140,6 +190,14 @@ const searchQuery = ref('')
 
 const isDark = ref(localStorage.getItem('theme') === 'dark')
 
+watch(isMobile, (mobile) => {
+  if (mobile) collapsed.value = true
+})
+
+watch(() => route.fullPath, () => {
+  if (isMobile.value) collapsed.value = true
+})
+
 const menuItems = computed(() => [
   { label: t('nav.dashboard'),     key: 'dashboard',      icon: HomeOutline,          route: '/' },
   { label: t('nav.anime'),         key: 'anime-list',     icon: FilmOutline,          route: '/anime' },
@@ -151,6 +209,14 @@ const menuItems = computed(() => [
   { label: t('nav.search'),        key: 'search',         icon: SearchOutline,        route: '/search' },
   { label: t('nav.notifications'), key: 'notifications',  icon: NotificationsOutline, route: '/notifications' },
   { label: t('nav.settings'),      key: 'settings',       icon: SettingsOutline,      route: '/settings' },
+])
+
+const mobileBottomTabs = computed(() => [
+  { label: t('nav.anime'),     key: 'anime-list',    icon: FilmOutline,     route: '/anime' },
+  { label: t('nav.library'),   key: 'anime-library', icon: LibraryOutline,  route: '/anime-library' },
+  { label: t('nav.calendar'),  key: 'calendar',      icon: CalendarOutline, route: '/calendar' },
+  { label: t('nav.downloads'), key: 'downloads',     icon: DownloadOutline, route: '/downloads' },
+  { label: t('nav.search'),    key: 'search',        icon: SearchOutline,   route: '/search' },
 ])
 
 const userOptions = computed(() => [

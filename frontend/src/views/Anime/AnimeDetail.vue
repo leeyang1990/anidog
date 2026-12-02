@@ -1,13 +1,13 @@
 <template>
   <div>
     <!-- Hero banner -->
-    <div class="relative h-64 md:h-80 bg-muted overflow-hidden -mx-4 md:-mx-6 -mt-4 md:-mt-6">
+    <div class="relative h-48 sm:h-64 md:h-80 bg-muted overflow-hidden -mx-3 sm:-mx-4 md:-mx-6 -mt-3 sm:-mt-4 md:-mt-6">
       <img v-if="coverImage" :src="toHighResImage(coverImage)" class="h-full w-full object-cover opacity-30" />
       <div class="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
 
       <!-- 返回按钮（悬浮） -->
       <button
-        class="absolute top-4 left-4 md:top-6 md:left-6 z-20 inline-flex items-center gap-1.5 h-9 px-4 rounded-2xl bg-card/85 backdrop-blur-sm border-2 border-ac-sand text-sm font-bold hover:bg-card hover:border-ac-grass transition-colors shadow-md"
+        class="absolute top-3 left-3 sm:top-4 sm:left-4 md:top-6 md:left-6 z-20 inline-flex items-center gap-1.5 h-8 sm:h-9 px-3 sm:px-4 rounded-2xl bg-card/85 backdrop-blur-sm border-2 border-ac-sand text-xs sm:text-sm font-bold hover:bg-card hover:border-ac-grass transition-colors shadow-md"
         @click="$router.back()"
       >
         ← 返回
@@ -15,25 +15,25 @@
     </div>
 
     <!-- Content overlapping hero -->
-    <div class="-mt-32 relative z-10">
+    <div class="-mt-20 sm:-mt-28 md:-mt-32 relative z-10">
       <div v-if="loading" class="flex justify-center py-20"><AcSpinner :size="48" /></div>
       <template v-else>
-        <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-6 md:gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 sm:gap-6 md:gap-8">
           <!-- Cover -->
           <div class="flex justify-center md:justify-start">
-            <div class="w-40 md:w-full rounded-3xl border-2 border-ac-sand overflow-hidden shadow-lg">
+            <div class="w-36 sm:w-44 md:w-full rounded-2xl sm:rounded-3xl border-2 border-ac-sand overflow-hidden shadow-lg">
               <img :src="toHighResImage(coverImage) || ''" class="w-full aspect-[2/3] object-cover bg-ac-sand/40" />
             </div>
           </div>
 
           <!-- Info -->
-          <div class="space-y-4">
-            <div>
-              <h1 class="text-2xl md:text-3xl font-bold tracking-tight">{{ displayTitle || '加载中...' }}</h1>
-              <p v-if="displayOriginalTitle" class="text-muted-foreground mt-1">{{ displayOriginalTitle }}</p>
+          <div class="space-y-3 sm:space-y-4 min-w-0">
+            <div class="text-center md:text-left">
+              <h1 class="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight leading-snug break-words">{{ displayTitle || '加载中...' }}</h1>
+              <p v-if="displayOriginalTitle" class="text-xs sm:text-sm text-muted-foreground mt-1 break-words">{{ displayOriginalTitle }}</p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3 text-sm">
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 sm:gap-3 text-sm">
               <span v-if="anime.bangumi_rating" class="flex items-center gap-1">
                 <span class="text-ac-sun-dark font-bold text-base font-num">{{ anime.bangumi_rating }}</span>
                 <span class="text-muted-foreground font-num">/ 10</span>
@@ -43,7 +43,7 @@
             </div>
 
             <!-- 追番按钮 -->
-            <div class="pt-1 flex gap-2 flex-wrap">
+            <div class="pt-1 flex gap-2 flex-wrap justify-center md:justify-start">
               <AcButton v-if="isSubscribed" variant="secondary" :loading="subscribing" @click="handleUnsubscribe">
                 <template #icon><CheckmarkCircleOutline class="size-4" /></template>
                 {{ subscribing ? '处理中...' : '已追番' }}
@@ -61,11 +61,11 @@
             </div>
 
             <!-- Bangumi 原页面链接 -->
-            <div v-if="anime.bangumi_id" class="mb-4">
+            <div v-if="anime.bangumi_id" class="mb-2 sm:mb-4 text-center md:text-left">
               <a
                 :href="`https://bgm.tv/subject/${anime.bangumi_id}`"
                 target="_blank"
-                class="inline-flex items-center gap-1.5 text-sm text-ac-grass-dark hover:underline font-bold"
+                class="inline-flex items-center gap-1.5 text-xs sm:text-sm text-ac-grass-dark hover:underline font-bold"
               >
                 <OpenOutline class="size-4" />
                 在 Bangumi 查看原页面
@@ -73,45 +73,45 @@
             </div>
 
             <!-- 快速信息栏 -->
-            <div v-if="hasQuickInfo" class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
-              <div v-if="quickInfo.airDate" class="flex">
-                <span class="text-muted-foreground w-20 shrink-0">放送日期</span>
-                <span>{{ quickInfo.airDate }}</span>
+            <div v-if="hasQuickInfo" class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs sm:text-sm">
+              <div v-if="quickInfo.airDate" class="flex gap-2 min-w-0">
+                <span class="text-muted-foreground w-16 sm:w-20 shrink-0">放送日期</span>
+                <span class="min-w-0 break-words">{{ quickInfo.airDate }}</span>
               </div>
-              <div v-if="quickInfo.airWeekday" class="flex">
-                <span class="text-muted-foreground w-20 shrink-0">放送星期</span>
-                <span>{{ quickInfo.airWeekday }}</span>
+              <div v-if="quickInfo.airWeekday" class="flex gap-2 min-w-0">
+                <span class="text-muted-foreground w-16 sm:w-20 shrink-0">放送星期</span>
+                <span class="min-w-0 break-words">{{ quickInfo.airWeekday }}</span>
               </div>
-              <div v-if="quickInfo.episodes" class="flex">
-                <span class="text-muted-foreground w-20 shrink-0">话数</span>
-                <span>{{ quickInfo.episodes }}</span>
+              <div v-if="quickInfo.episodes" class="flex gap-2 min-w-0">
+                <span class="text-muted-foreground w-16 sm:w-20 shrink-0">话数</span>
+                <span class="min-w-0 break-words">{{ quickInfo.episodes }}</span>
               </div>
-              <div v-if="quickInfo.country" class="flex">
-                <span class="text-muted-foreground w-20 shrink-0">国家</span>
-                <span>{{ quickInfo.country }}</span>
+              <div v-if="quickInfo.country" class="flex gap-2 min-w-0">
+                <span class="text-muted-foreground w-16 sm:w-20 shrink-0">国家</span>
+                <span class="min-w-0 break-words">{{ quickInfo.country }}</span>
               </div>
-              <div v-if="quickInfo.director" class="flex">
-                <span class="text-muted-foreground w-20 shrink-0">导演</span>
-                <span>{{ quickInfo.director }}</span>
+              <div v-if="quickInfo.director" class="flex gap-2 min-w-0">
+                <span class="text-muted-foreground w-16 sm:w-20 shrink-0">导演</span>
+                <span class="min-w-0 break-words">{{ quickInfo.director }}</span>
               </div>
-              <div v-if="quickInfo.original" class="flex">
-                <span class="text-muted-foreground w-20 shrink-0">原作</span>
-                <span>{{ quickInfo.original }}</span>
+              <div v-if="quickInfo.original" class="flex gap-2 min-w-0">
+                <span class="text-muted-foreground w-16 sm:w-20 shrink-0">原作</span>
+                <span class="min-w-0 break-words">{{ quickInfo.original }}</span>
               </div>
-              <div v-if="quickInfo.studio" class="flex">
-                <span class="text-muted-foreground w-20 shrink-0">制作</span>
-                <span>{{ quickInfo.studio }}</span>
+              <div v-if="quickInfo.studio" class="flex gap-2 min-w-0">
+                <span class="text-muted-foreground w-16 sm:w-20 shrink-0">制作</span>
+                <span class="min-w-0 break-words">{{ quickInfo.studio }}</span>
               </div>
-              <div v-if="quickInfo.website" class="flex">
-                <span class="text-muted-foreground w-20 shrink-0">官网</span>
-                <a :href="quickInfo.website" target="_blank" class="text-primary hover:underline truncate">{{ quickInfo.website }}</a>
+              <div v-if="quickInfo.website" class="flex gap-2 min-w-0">
+                <span class="text-muted-foreground w-16 sm:w-20 shrink-0">官网</span>
+                <a :href="quickInfo.website" target="_blank" class="text-primary hover:underline truncate min-w-0">{{ quickInfo.website }}</a>
               </div>
             </div>
           </div>
         </div>
 
         <!-- 追番下载（新版本：源无关剧集网格） -->
-        <div v-if="animeId" class="mt-6 bg-card text-card-foreground rounded-3xl border-2 border-ac-sand p-6 shadow-md">
+        <div v-if="animeId" class="mt-4 sm:mt-6 bg-card text-card-foreground rounded-2xl sm:rounded-3xl border-2 border-ac-sand p-3.5 sm:p-5 md:p-6 shadow-md">
           <EpisodeGrid
             :anime-id="animeId"
             :anime-title="anime.title || displayTitle"
@@ -120,12 +120,12 @@
         </div>
 
         <!-- 高级：手动源配置（默认折叠，旧版 StreamSetupCard） -->
-        <details class="mt-4 bg-card text-card-foreground rounded-3xl border-2 border-ac-sand shadow-md">
-          <summary class="px-6 py-3 cursor-pointer text-sm font-bold text-muted-foreground hover:text-foreground select-none flex items-center justify-between">
-            <span>🔧 高级：手动源配置 / 流媒体观看</span>
-            <span class="text-xs text-muted-foreground">点击展开</span>
+        <details class="mt-4 bg-card text-card-foreground rounded-2xl sm:rounded-3xl border-2 border-ac-sand shadow-md">
+          <summary class="px-4 py-3 sm:px-6 cursor-pointer text-xs sm:text-sm font-bold text-muted-foreground hover:text-foreground select-none flex items-center justify-between gap-2">
+            <span class="truncate">🔧 高级：手动源配置 / 流媒体观看</span>
+            <span class="text-xs text-muted-foreground shrink-0">点击展开</span>
           </summary>
-          <div class="px-6 pb-6 pt-2">
+          <div class="px-4 pb-4 sm:px-6 sm:pb-6 pt-2">
             <StreamSetupCard
               :anime-id="animeId"
               :anime-title="displayTitle"
@@ -135,35 +135,35 @@
         </details>
 
         <!-- 概述（单独卡片） -->
-        <div v-if="summary" class="mt-6 bg-card text-card-foreground rounded-3xl border-2 border-ac-sand p-5 shadow-md">
-          <h2 class="text-base font-bold mb-3">📝 概述</h2>
-          <p class="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{{ summary }}</p>
+        <div v-if="summary" class="mt-4 sm:mt-6 bg-card text-card-foreground rounded-2xl sm:rounded-3xl border-2 border-ac-sand p-4 sm:p-5 shadow-md">
+          <h2 class="text-sm sm:text-base font-bold mb-2.5 sm:mb-3">📝 概述</h2>
+          <p class="text-xs sm:text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{{ summary }}</p>
         </div>
 
         <!-- 标签 -->
-        <div v-if="bangumi.tags && bangumi.tags.length" class="mt-6 bg-card text-card-foreground rounded-3xl border-2 border-ac-sand p-5 shadow-md">
-          <h2 class="text-base font-bold mb-3">🏷️ 标签</h2>
-          <div class="flex flex-wrap gap-2">
+        <div v-if="bangumi.tags && bangumi.tags.length" class="mt-4 sm:mt-6 bg-card text-card-foreground rounded-2xl sm:rounded-3xl border-2 border-ac-sand p-4 sm:p-5 shadow-md">
+          <h2 class="text-sm sm:text-base font-bold mb-2.5 sm:mb-3">🏷️ 标签</h2>
+          <div class="flex flex-wrap gap-1.5 sm:gap-2">
             <button v-for="tag in (showAllTags ? bangumi.tags : bangumi.tags.slice(0, 10))" :key="tag"
-              class="px-3 py-1.5 rounded-full text-xs font-bold border-2 border-ac-sand transition-colors hover:border-ac-grass hover:bg-ac-grass/10"
+              class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-xs font-bold border-2 border-ac-sand transition-colors hover:border-ac-grass hover:bg-ac-grass/10"
               @click="searchByTag(tag)">
               {{ tag }}
             </button>
           </div>
           <button v-if="bangumi.tags.length > 10 && !showAllTags"
-            class="mt-3 text-sm text-ac-grass-dark hover:underline font-bold" @click="showAllTags = true">
+            class="mt-3 text-xs sm:text-sm text-ac-grass-dark hover:underline font-bold" @click="showAllTags = true">
             展开全部 {{ bangumi.tags.length }} 个标签
           </button>
         </div>
 
         <!-- 角色 CV -->
-        <div v-if="characters.length" class="mt-6 bg-card text-card-foreground rounded-3xl border-2 border-ac-sand p-5 shadow-md">
-          <h2 class="text-base font-bold mb-4">🎭 角色 &amp; 声优</h2>
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <div v-if="characters.length" class="mt-4 sm:mt-6 bg-card text-card-foreground rounded-2xl sm:rounded-3xl border-2 border-ac-sand p-4 sm:p-5 shadow-md">
+          <h2 class="text-sm sm:text-base font-bold mb-3 sm:mb-4">🎭 角色 &amp; 声优</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2 sm:gap-3 md:gap-4">
             <button v-for="c in (showAllChars ? characters : characters.slice(0, 12))" :key="c.id"
-              class="flex items-center gap-3 p-2 rounded-2xl hover:bg-ac-cream/40 transition-colors text-left"
+              class="flex items-center gap-2.5 sm:gap-3 p-2 rounded-2xl hover:bg-ac-cream/40 transition-colors text-left"
               @click="showCharacterDetail(c)">
-              <div class="size-12 rounded-full overflow-hidden bg-ac-sand/40 shrink-0 border-2 border-ac-sand">
+              <div class="size-10 sm:size-12 rounded-full overflow-hidden bg-ac-sand/40 shrink-0 border-2 border-ac-sand">
                 <img v-if="c.image" :src="c.image" :alt="c.name" class="w-full h-full object-cover" @error="$event.target.style.display='none'" />
               </div>
               <div class="min-w-0 flex-1">
@@ -173,22 +173,22 @@
             </button>
           </div>
           <button v-if="characters.length > 12 && !showAllChars"
-            class="mt-3 text-sm text-ac-grass-dark hover:underline font-bold" @click="showAllChars = true">
+            class="mt-3 text-xs sm:text-sm text-ac-grass-dark hover:underline font-bold" @click="showAllChars = true">
             展开全部 {{ characters.length }} 个角色
           </button>
         </div>
 
         <!-- 完整制作信息 -->
-        <div v-if="bangumi.infobox && bangumi.infobox.length" class="mt-6 bg-card text-card-foreground rounded-3xl border-2 border-ac-sand p-5 shadow-md">
-          <h2 class="text-base font-bold mb-4">📋 详细信息</h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-sm">
-            <div v-for="(kv, i) in visibleInfobox" :key="i" class="flex">
-              <span class="text-muted-foreground w-24 shrink-0 font-bold">{{ kv.key }}</span>
-              <span class="flex-1 break-words">{{ formatValue(kv) }}</span>
+        <div v-if="bangumi.infobox && bangumi.infobox.length" class="mt-4 sm:mt-6 bg-card text-card-foreground rounded-2xl sm:rounded-3xl border-2 border-ac-sand p-4 sm:p-5 shadow-md">
+          <h2 class="text-sm sm:text-base font-bold mb-3 sm:mb-4">📋 详细信息</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-xs sm:text-sm">
+            <div v-for="(kv, i) in visibleInfobox" :key="i" class="flex gap-2 min-w-0">
+              <span class="text-muted-foreground w-20 sm:w-24 shrink-0 font-bold">{{ kv.key }}</span>
+              <span class="flex-1 min-w-0 break-words">{{ formatValue(kv) }}</span>
             </div>
           </div>
           <button v-if="bangumi.infobox.length > 10 && !showAllInfo"
-            class="mt-3 text-sm text-ac-grass-dark hover:underline font-bold" @click="showAllInfo = true">
+            class="mt-3 text-xs sm:text-sm text-ac-grass-dark hover:underline font-bold" @click="showAllInfo = true">
             展开全部信息
           </button>
         </div>

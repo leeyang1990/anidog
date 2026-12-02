@@ -129,8 +129,21 @@
 :root[data-reduce-motion="true"] *::before,
 :root[data-reduce-motion="true"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 @media (max-width: 767px) {
-  :root[data-ui-material] .desktop-content { margin: 0 8px 8px; border-radius: 16px; }
+  :root[data-ui-material] .desktop-content {
+    margin: 0;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    box-shadow: none;
+  }
   :root[data-ui-material] .desktop-sidebar { background: var(--material-overlay); }
+  :root[data-ui-material] .mobile-bottom-nav {
+    background: var(--material-overlay);
+    border-top: 1px solid var(--material-line);
+    backdrop-filter: var(--material-blur);
+    -webkit-backdrop-filter: var(--material-blur);
+  }
 }
 @media (forced-colors: active) {
   :root[data-ui-material] :is(.ui-panel, .ui-overlay, .ui-popover, .ui-control, .ui-table, .desktop-content) {

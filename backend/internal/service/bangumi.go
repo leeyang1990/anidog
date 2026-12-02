@@ -26,11 +26,12 @@ type BangumiCalendarDay = model.BangumiCalendarDay
 
 // BangumiService Bangumi API 客户端
 type BangumiService struct {
-	cfg           *config.Config
-	client        *http.Client
-	cache         sync.Map
-	defaultRules  map[string]*config.XpathRule // 默认规则缓存
-	rulesInitOnce sync.Once
+	cfg             *config.Config
+	client          *http.Client
+	trendingBaseURL string
+	cache           sync.Map
+	defaultRules    map[string]*config.XpathRule // 默认规则缓存
+	rulesInitOnce   sync.Once
 }
 
 var weekdayCN = map[int]string{
@@ -49,9 +50,10 @@ func NewBangumiService(cfg *config.Config, clients ...*http.Client) *BangumiServ
 		client = clients[0]
 	}
 	svc := &BangumiService{
-		cfg:          cfg,
-		client:       client,
-		defaultRules: make(map[string]*config.XpathRule),
+		cfg:             cfg,
+		client:          client,
+		trendingBaseURL: "https://next.bgm.tv",
+		defaultRules:    make(map[string]*config.XpathRule),
 	}
 
 	// 初始化默认规则
@@ -361,18 +363,104 @@ func (s *BangumiService) Discover(ctx context.Context, opts *DiscoverOptions) ([
 	return animes, result.Total, nil
 }
 
+type trendingCacheEntry struct {
+	Items []BangumiAnime
+	Total int
+}
+
 // GetTrending 获取 Bangumi 热门趋势番剧（参考 Kazumi 首页）
-// 数据源：https://next.bgm.tv/p1/trending/subjects?type=2&limit=N&offset=M
+// 主数据源：https://next.bgm.tv/p1/trending/subjects?type=2&limit=N&offset=M
+// 当 next.bgm.tv 不可达、被 Cloudflare 拦截、EOF 或返回空结果时，自动降级到官方 api.bgm.tv 热度发现，
+// 若仍失败且为首页（offset=0），再兜底返回当季放送日历中的番剧。
 func (s *BangumiService) GetTrending(ctx context.Context, limit, offset int) ([]BangumiAnime, int, error) {
 	if limit <= 0 {
 		limit = 24
 	}
-	reqURL := fmt.Sprintf("https://next.bgm.tv/p1/trending/subjects?type=2&limit=%d&offset=%d", limit, offset)
+	if offset < 0 {
+		offset = 0
+	}
+
+	cacheKey := fmt.Sprintf("trending:%d:%d", limit, offset)
+	if cached, ok := s.getCached(cacheKey); ok {
+		entry := cached.(trendingCacheEntry)
+		return entry.Items, entry.Total, nil
+	}
+
+	nextCtx, cancel := context.WithTimeout(ctx, 8*time.Second)
+	animes, total, err := s.fetchNextTrending(nextCtx, limit, offset)
+	cancel()
+	if err == nil && len(animes) > 0 {
+		s.setCache(cacheKey, trendingCacheEntry{Items: animes, Total: total}, 10*time.Minute)
+		return animes, total, nil
+	}
+	if err != nil {
+		zap.L().Warn("Bangumi next trending 请求失败，尝试降级到官方 API 热度发现",
+			zap.Int("limit", limit), zap.Int("offset", offset), zap.Error(err))
+	} else {
+		zap.L().Warn("Bangumi next trending 返回空列表，尝试降级到官方 API 热度发现",
+			zap.Int("limit", limit), zap.Int("offset", offset))
+	}
+
+	// 降级 1：官方 api.bgm.tv/v0/search/subjects（按热度排序）
+	fallbackAnimes, fallbackTotal, discoverErr := s.Discover(ctx, &DiscoverOptions{
+		Sort:   "heat",
+		Limit:  limit,
+		Offset: offset,
+	})
+	if discoverErr == nil && len(fallbackAnimes) > 0 {
+		s.setCache(cacheKey, trendingCacheEntry{Items: fallbackAnimes, Total: fallbackTotal}, 10*time.Minute)
+		return fallbackAnimes, fallbackTotal, nil
+	}
+	if discoverErr != nil {
+		zap.L().Warn("Bangumi 官方 API 热度发现降级失败", zap.Error(discoverErr))
+	}
+
+	// 降级 2：首页时兜底使用当季日历番剧
+	if offset == 0 {
+		if calDays, calErr := s.GetCalendar(ctx); calErr == nil && len(calDays) > 0 {
+			seen := make(map[int]struct{})
+			var calItems []BangumiAnime
+			for _, day := range calDays {
+				for _, item := range day.Items {
+					if _, dup := seen[item.ID]; dup {
+						continue
+					}
+					seen[item.ID] = struct{}{}
+					calItems = append(calItems, item)
+				}
+			}
+			if len(calItems) > 0 {
+				calTotal := len(calItems)
+				if len(calItems) > limit {
+					calItems = calItems[:limit]
+				}
+				s.setCache(cacheKey, trendingCacheEntry{Items: calItems, Total: calTotal}, 5*time.Minute)
+				return calItems, calTotal, nil
+			}
+		}
+	}
+
+	if discoverErr != nil {
+		return nil, 0, discoverErr
+	}
+	if err != nil {
+		return nil, 0, err
+	}
+	return []BangumiAnime{}, 0, nil
+}
+
+func (s *BangumiService) fetchNextTrending(ctx context.Context, limit, offset int) ([]BangumiAnime, int, error) {
+	baseURL := strings.TrimRight(s.trendingBaseURL, "/")
+	if baseURL == "" {
+		baseURL = "https://next.bgm.tv"
+	}
+	reqURL := fmt.Sprintf("%s/p1/trending/subjects?type=2&limit=%d&offset=%d", baseURL, limit, offset)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, reqURL, nil)
 	if err != nil {
 		return nil, 0, err
 	}
 	req.Header.Set("User-Agent", "AniDog/1.0 (Kazumi-compatible)")
+	req.Header.Set("Accept", "application/json")
 
 	resp, err := s.client.Do(req)
 	if err != nil {
@@ -412,24 +500,34 @@ func (s *BangumiService) GetTrending(ctx context.Context, limit, offset int) ([]
 		return nil, 0, err
 	}
 
-	var animes []BangumiAnime
+	animes := make([]BangumiAnime, 0, len(result.Data))
 	for _, d := range result.Data {
-		s := d.Subject
-		img := s.Images.Large
+		sub := d.Subject
+		if sub.ID == 0 {
+			continue
+		}
+		img := sub.Images.Large
 		if img == "" {
-			img = s.Images.Common
+			img = sub.Images.Common
+		}
+		if img == "" {
+			img = sub.Images.Medium
 		}
 		animes = append(animes, BangumiAnime{
-			ID:       s.ID,
-			Name:     s.Name,
-			NameCN:   s.NameCN,
+			ID:       sub.ID,
+			Name:     sub.Name,
+			NameCN:   sub.NameCN,
 			ImageURL: img,
-			Rating:   s.Rating.Score,
-			Rank:     s.Rating.Rank,
-			Type:     s.Type,
+			Rating:   sub.Rating.Score,
+			Rank:     sub.Rating.Rank,
+			Type:     sub.Type,
 		})
 	}
-	return animes, result.Total, nil
+	total := result.Total
+	if total < len(animes) {
+		total = len(animes)
+	}
+	return animes, total, nil
 }
 
 // GetAnimeDetail 获取番剧详情

@@ -2,12 +2,12 @@
   <div>
     <AcPageHeader :title="t('pages.rules.title')" :subtitle="t('pages.rules.subtitle')">
       <template #actions>
-        <div class="flex gap-2">
-          <AcButton variant="outline" @click="showImportModal = true">
+        <div class="flex gap-2 flex-wrap">
+          <AcButton variant="outline" size="sm" @click="showImportModal = true">
             <template #icon><CloudUploadOutline class="size-4" /></template>
             {{ t('pages.rules.import') }}
           </AcButton>
-          <AcButton variant="primary" @click="openCreateModal">
+          <AcButton variant="primary" size="sm" @click="openCreateModal">
             <template #icon><AddOutline class="size-4" /></template>
             {{ t('pages.rules.add') }}
           </AcButton>
@@ -17,24 +17,24 @@
 
     <div v-if="loading" class="flex justify-center py-12"><AcSpinner :size="48" /></div>
 
-    <div v-else-if="rules.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      <AcCard v-for="rule in rules" :key="rule.id" hoverable padding="lg" rounded="2xl">
-        <div class="flex items-center justify-between mb-3">
-          <div class="flex items-center gap-2">
-            <div class="size-9 rounded-2xl bg-ac-grass-light/40 flex items-center justify-center">
+    <div v-else-if="rules.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+      <AcCard v-for="rule in rules" :key="rule.id" hoverable padding="md" rounded="2xl">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="size-9 rounded-2xl bg-ac-grass-light/40 flex items-center justify-center shrink-0">
               <GlobeOutline class="size-4 text-ac-grass-dark" />
             </div>
-            <div>
-              <h3 class="text-sm font-bold text-foreground">{{ rule.display_name || rule.name }}</h3>
+            <div class="min-w-0">
+              <h3 class="text-sm font-bold text-foreground truncate">{{ rule.display_name || rule.name }}</h3>
               <p class="text-xs text-muted-foreground font-num">v{{ rule.version }}</p>
             </div>
           </div>
-          <AcTag :variant="rule.enabled ? 'leaf' : 'wood'">
+          <AcTag :variant="rule.enabled ? 'leaf' : 'wood'" class="shrink-0">
             {{ rule.enabled ? t('pages.rules.enabled') : t('pages.rules.disabled') }}
           </AcTag>
         </div>
         <p class="text-xs text-muted-foreground truncate mb-3 font-num">{{ rule.base_url }}</p>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
           <AcButton size="sm" variant="ghost" @click="openEditModal(rule)">{{ t('pages.rules.edit') }}</AcButton>
           <AcButton size="sm" variant="ghost" @click="testRule(rule)">{{ t('pages.rules.test') }}</AcButton>
           <AcButton size="sm" variant="ghost" @click="deleteRule(rule)">
@@ -48,51 +48,51 @@
 
     <!-- 添加/编辑规则弹窗 -->
     <AcModal v-model:show="showEditModal" :title="editingRule ? t('pages.rules.editTitle') : t('pages.rules.addTitle')" max-width="640px">
-      <form @submit.prevent="handleSaveRule" class="space-y-4">
-        <div class="grid grid-cols-2 gap-4">
-          <div class="space-y-2">
+      <form @submit.prevent="handleSaveRule" class="space-y-3.5 sm:space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <div class="space-y-1.5 sm:space-y-2">
             <label class="text-sm font-bold text-foreground">{{ t('pages.rules.name') }}</label>
             <AcInput v-model="ruleForm.name" placeholder="如 nyafun" />
           </div>
-          <div class="space-y-2">
+          <div class="space-y-1.5 sm:space-y-2">
             <label class="text-sm font-bold text-foreground">{{ t('pages.rules.displayName') }}</label>
             <AcInput v-model="ruleForm.display_name" placeholder="如 NYA FUN动漫" />
           </div>
         </div>
-        <div class="space-y-2">
+        <div class="space-y-1.5 sm:space-y-2">
           <label class="text-sm font-bold text-foreground">{{ t('pages.rules.siteUrl') }}</label>
           <AcInput v-model="ruleForm.base_url" placeholder="https://example.com" />
         </div>
-        <div class="space-y-2">
+        <div class="space-y-1.5 sm:space-y-2">
           <label class="text-sm font-bold text-foreground">{{ t('pages.rules.searchUrl') }}</label>
           <AcInput v-model="ruleForm.search_url" placeholder="https://example.com/search?q=@keyword" />
           <p class="text-xs text-muted-foreground">{{ t('pages.rules.keywordHint', { keyword: '@keyword' }) }}</p>
         </div>
-        <div class="space-y-2">
+        <div class="space-y-1.5 sm:space-y-2">
           <label class="text-sm font-bold text-foreground">{{ t('pages.rules.searchListXpath') }}</label>
           <AcInput v-model="ruleForm.search_list_xpath" placeholder="//div[@class='search-list']" />
         </div>
-        <div class="grid grid-cols-2 gap-4">
-          <div class="space-y-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <div class="space-y-1.5 sm:space-y-2">
             <label class="text-sm font-bold text-foreground">{{ t('pages.rules.titleXpath') }}</label>
             <AcInput v-model="ruleForm.search_name_xpath" placeholder="//a/h3" />
           </div>
-          <div class="space-y-2">
+          <div class="space-y-1.5 sm:space-y-2">
             <label class="text-sm font-bold text-foreground">{{ t('pages.rules.linkXpath') }}</label>
             <AcInput v-model="ruleForm.search_result_xpath" placeholder="//a" />
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-4">
-          <div class="space-y-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <div class="space-y-1.5 sm:space-y-2">
             <label class="text-sm font-bold text-foreground">{{ t('pages.rules.roadXpath') }}</label>
             <AcInput v-model="ruleForm.chapter_roads_xpath" placeholder="//ul[@class='road']" />
           </div>
-          <div class="space-y-2">
+          <div class="space-y-1.5 sm:space-y-2">
             <label class="text-sm font-bold text-foreground">{{ t('pages.rules.episodeXpath') }}</label>
             <AcInput v-model="ruleForm.chapter_result_xpath" placeholder="//li/a" />
           </div>
         </div>
-        <div class="space-y-2">
+        <div class="space-y-1.5 sm:space-y-2">
           <label class="text-sm font-bold text-foreground">{{ t('pages.rules.networkRoute') }}</label>
           <AcSelect v-model="ruleForm.proxy_mode" :options="[
             { label: t('pages.rules.inheritProxy'), value: 'inherit' },
@@ -100,7 +100,7 @@
           ]" />
           <p class="text-xs text-muted-foreground">{{ t('pages.rules.routeHint') }}</p>
         </div>
-        <div class="flex items-center gap-6 flex-wrap">
+        <div class="flex items-center gap-x-5 gap-y-2.5 flex-wrap">
           <label class="flex items-center gap-2 text-sm cursor-pointer">
             <AcCheckbox v-model="ruleForm.use_post" /> {{ t('pages.rules.postSearch') }}
           </label>

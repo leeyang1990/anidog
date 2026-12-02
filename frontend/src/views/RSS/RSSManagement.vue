@@ -10,70 +10,105 @@
     </AcPageHeader>
 
     <!-- Stat cards -->
-    <div class="grid grid-cols-3 gap-4 mb-6">
+    <div class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-4 sm:mb-6">
       <AcCard hoverable padding="md" rounded="2xl">
-        <div class="text-sm text-muted-foreground font-bold">{{ t('pages.rss.total') }}</div>
-        <div class="mt-1 text-2xl font-bold font-num text-foreground">{{ rssFeeds.length }}</div>
+        <div class="text-xs sm:text-sm text-muted-foreground font-bold truncate">{{ t('pages.rss.total') }}</div>
+        <div class="mt-1 text-xl sm:text-2xl font-bold font-num text-foreground">{{ rssFeeds.length }}</div>
       </AcCard>
       <AcCard hoverable padding="md" rounded="2xl">
-        <div class="text-sm text-muted-foreground font-bold">{{ t('pages.rss.active') }}</div>
-        <div class="mt-1 text-2xl font-bold font-num text-ac-leaf-dark">{{ rssFeeds.filter(f => f.enabled).length }}</div>
+        <div class="text-xs sm:text-sm text-muted-foreground font-bold truncate">{{ t('pages.rss.active') }}</div>
+        <div class="mt-1 text-xl sm:text-2xl font-bold font-num text-ac-leaf-dark">{{ rssFeeds.filter(f => f.enabled).length }}</div>
       </AcCard>
       <AcCard hoverable padding="md" rounded="2xl">
-        <div class="text-sm text-muted-foreground font-bold">{{ t('pages.rss.inactive') }}</div>
-        <div class="mt-1 text-2xl font-bold font-num text-muted-foreground">{{ rssFeeds.filter(f => !f.enabled).length }}</div>
+        <div class="text-xs sm:text-sm text-muted-foreground font-bold truncate">{{ t('pages.rss.inactive') }}</div>
+        <div class="mt-1 text-xl sm:text-2xl font-bold font-num text-muted-foreground">{{ rssFeeds.filter(f => !f.enabled).length }}</div>
       </AcCard>
     </div>
 
-    <!-- RSS feeds table -->
+    <!-- RSS feeds table / mobile cards -->
     <AcCard padding="none" rounded="2xl">
       <div v-if="loading" class="flex justify-center py-12"><AcSpinner :size="48" /></div>
-      <div v-else class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead>
-            <tr class="border-b-2 border-dashed border-ac-sand bg-ac-sand/30 text-left text-xs">
-              <th class="px-4 py-3 font-bold text-muted-foreground">{{ t('pages.rss.name') }}</th>
-              <th class="px-4 py-3 font-bold text-muted-foreground">{{ t('pages.rss.address') }}</th>
-              <th class="px-4 py-3 font-bold text-muted-foreground w-24">{{ t('pages.rss.status') }}</th>
-              <th class="px-4 py-3 font-bold text-muted-foreground w-24">{{ t('pages.rss.parser') }}</th>
-              <th class="px-4 py-3 font-bold text-muted-foreground w-32">{{ t('pages.rss.filters') }}</th>
-              <th class="px-4 py-3 font-bold text-muted-foreground w-40">{{ t('pages.rss.lastUpdate') }}</th>
-              <th class="px-4 py-3 font-bold text-muted-foreground w-44">{{ t('pages.rss.actions') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if="rssFeeds.length === 0">
-              <td colspan="7" class="px-4 py-8 text-center text-muted-foreground">{{ t('pages.rss.empty') }}</td>
-            </tr>
-            <tr
-              v-for="feed in rssFeeds" :key="feed.id"
-              class="border-b-2 border-dashed border-ac-sand last:border-b-0 hover:bg-ac-cream/50 transition-colors"
-            >
-              <td class="px-4 py-3 font-bold">{{ feed.name }}</td>
-              <td class="px-4 py-3 text-muted-foreground max-w-[220px] truncate font-num text-xs" :title="feed.url">{{ feed.url }}</td>
-              <td class="px-4 py-3">
-                <AcTag :variant="feed.enabled ? 'leaf' : 'wood'">{{ feed.enabled ? t('pages.rss.enabled') : t('pages.rss.disabled') }}</AcTag>
-              </td>
-              <td class="px-4 py-3">
-                <AcTag variant="sky">{{ parserLabels[feed.parser] || feed.parser || 'Mikan' }}</AcTag>
-              </td>
-              <td class="px-4 py-3 text-muted-foreground text-xs">
-                <span v-if="feed.filter_rules && feed.filter_rules.length">{{ t('pages.rss.ruleCount', { count: feed.filter_rules.length }) }}</span>
-                <span v-else>{{ t('pages.rss.noRules') }}</span>
-              </td>
-              <td class="px-4 py-3 text-muted-foreground text-xs font-num">{{ feed.last_check ? formatDate(feed.last_check) : t('pages.rss.never') }}</td>
-              <td class="px-4 py-3">
-                <div class="flex gap-2">
-                  <button class="text-xs text-ac-grass-dark hover:underline font-bold" @click="viewItems(feed)">{{ t('pages.rss.view') }}</button>
-                  <button class="text-xs text-ac-sky-dark hover:underline font-bold" @click="refreshFeed(feed)">{{ t('pages.rss.refresh') }}</button>
-                  <button class="text-xs text-ac-sun-dark hover:underline font-bold" @click="editFeed(feed)">{{ t('pages.rss.edit') }}</button>
-                  <button class="text-xs text-ac-heart-dark hover:underline font-bold" @click="deleteFeed(feed)">{{ t('pages.rss.delete') }}</button>
+      <template v-else>
+        <!-- Mobile card list -->
+        <div class="md:hidden">
+          <div v-if="rssFeeds.length === 0" class="px-4 py-10 text-center text-sm text-muted-foreground">
+            {{ t('pages.rss.empty') }}
+          </div>
+          <div v-else class="divide-y-2 divide-dashed divide-ac-sand">
+            <div v-for="feed in rssFeeds" :key="`m-${feed.id}`" class="p-4 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="font-bold text-sm text-foreground break-words min-w-0 flex-1">{{ feed.name }}</div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <AcTag :variant="feed.enabled ? 'leaf' : 'wood'" size="sm">{{ feed.enabled ? t('pages.rss.enabled') : t('pages.rss.disabled') }}</AcTag>
+                  <AcTag variant="sky" size="sm">{{ parserLabels[feed.parser] || feed.parser || 'Mikan' }}</AcTag>
                 </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+              </div>
+              <div class="text-xs text-muted-foreground font-num truncate" :title="feed.url">{{ feed.url }}</div>
+              <div class="flex items-center justify-between gap-2 text-xs text-muted-foreground flex-wrap">
+                <span>
+                  <template v-if="feed.filter_rules && feed.filter_rules.length">{{ t('pages.rss.ruleCount', { count: feed.filter_rules.length }) }}</template>
+                  <template v-else>{{ t('pages.rss.noRules') }}</template>
+                </span>
+                <span class="font-num">{{ feed.last_check ? formatDate(feed.last_check) : t('pages.rss.never') }}</span>
+              </div>
+              <div class="flex items-center gap-2 pt-1.5 border-t border-dashed border-ac-sand flex-wrap">
+                <AcButton size="sm" variant="outline" @click="viewItems(feed)">{{ t('pages.rss.view') }}</AcButton>
+                <AcButton size="sm" variant="outline" @click="refreshFeed(feed)">{{ t('pages.rss.refresh') }}</AcButton>
+                <AcButton size="sm" variant="ghost" @click="editFeed(feed)">{{ t('pages.rss.edit') }}</AcButton>
+                <AcButton size="sm" variant="ghost" class="!text-ac-heart-dark ml-auto" @click="deleteFeed(feed)">{{ t('pages.rss.delete') }}</AcButton>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop table -->
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b-2 border-dashed border-ac-sand bg-ac-sand/30 text-left text-xs">
+                <th class="px-4 py-3 font-bold text-muted-foreground">{{ t('pages.rss.name') }}</th>
+                <th class="px-4 py-3 font-bold text-muted-foreground">{{ t('pages.rss.address') }}</th>
+                <th class="px-4 py-3 font-bold text-muted-foreground w-24">{{ t('pages.rss.status') }}</th>
+                <th class="px-4 py-3 font-bold text-muted-foreground w-24">{{ t('pages.rss.parser') }}</th>
+                <th class="px-4 py-3 font-bold text-muted-foreground w-32">{{ t('pages.rss.filters') }}</th>
+                <th class="px-4 py-3 font-bold text-muted-foreground w-40">{{ t('pages.rss.lastUpdate') }}</th>
+                <th class="px-4 py-3 font-bold text-muted-foreground w-44">{{ t('pages.rss.actions') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="rssFeeds.length === 0">
+                <td colspan="7" class="px-4 py-8 text-center text-muted-foreground">{{ t('pages.rss.empty') }}</td>
+              </tr>
+              <tr
+                v-for="feed in rssFeeds" :key="feed.id"
+                class="border-b-2 border-dashed border-ac-sand last:border-b-0 hover:bg-ac-cream/50 transition-colors"
+              >
+                <td class="px-4 py-3 font-bold">{{ feed.name }}</td>
+                <td class="px-4 py-3 text-muted-foreground max-w-[220px] truncate font-num text-xs" :title="feed.url">{{ feed.url }}</td>
+                <td class="px-4 py-3">
+                  <AcTag :variant="feed.enabled ? 'leaf' : 'wood'">{{ feed.enabled ? t('pages.rss.enabled') : t('pages.rss.disabled') }}</AcTag>
+                </td>
+                <td class="px-4 py-3">
+                  <AcTag variant="sky">{{ parserLabels[feed.parser] || feed.parser || 'Mikan' }}</AcTag>
+                </td>
+                <td class="px-4 py-3 text-muted-foreground text-xs">
+                  <span v-if="feed.filter_rules && feed.filter_rules.length">{{ t('pages.rss.ruleCount', { count: feed.filter_rules.length }) }}</span>
+                  <span v-else>{{ t('pages.rss.noRules') }}</span>
+                </td>
+                <td class="px-4 py-3 text-muted-foreground text-xs font-num">{{ feed.last_check ? formatDate(feed.last_check) : t('pages.rss.never') }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex gap-2">
+                    <button class="text-xs text-ac-grass-dark hover:underline font-bold" @click="viewItems(feed)">{{ t('pages.rss.view') }}</button>
+                    <button class="text-xs text-ac-sky-dark hover:underline font-bold" @click="refreshFeed(feed)">{{ t('pages.rss.refresh') }}</button>
+                    <button class="text-xs text-ac-sun-dark hover:underline font-bold" @click="editFeed(feed)">{{ t('pages.rss.edit') }}</button>
+                    <button class="text-xs text-ac-heart-dark hover:underline font-bold" @click="deleteFeed(feed)">{{ t('pages.rss.delete') }}</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </template>
     </AcCard>
 
     <!-- Add RSS modal -->
@@ -146,17 +181,19 @@
         </div>
       </template>
       <div v-if="loading" class="flex justify-center py-12"><AcSpinner :size="48" /></div>
-      <div v-else class="max-h-[500px] overflow-y-auto space-y-1">
+      <div v-else class="max-h-[60dvh] overflow-y-auto space-y-2">
         <div v-for="item in rssItems" :key="item.guid"
-          class="flex items-center gap-3 p-3 rounded-2xl hover:bg-ac-sand/30 transition-colors">
-          <AcTag :variant="item.downloaded ? 'leaf' : 'wood'">
-            {{ item.downloaded ? t('pages.rss.downloaded') : t('pages.rss.notDownloaded') }}
-          </AcTag>
-          <div class="flex-1 min-w-0">
-            <div class="text-sm font-bold truncate">{{ item.title }}</div>
+          class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 p-3 rounded-2xl border border-ac-sand/60 sm:border-transparent hover:bg-ac-sand/30 transition-colors">
+          <div class="flex-1 min-w-0 order-1 sm:order-2">
+            <div class="text-xs sm:text-sm font-bold line-clamp-2 sm:truncate break-words">{{ item.title }}</div>
             <div class="text-xs text-muted-foreground mt-0.5 font-num">{{ t('pages.rss.publishedAt', { time: formatDate(item.publish_date) }) }}</div>
           </div>
-          <AcButton v-if="!item.downloaded" size="sm" variant="primary" @click="downloadItem(item)">{{ t('pages.rss.download') }}</AcButton>
+          <div class="flex items-center justify-between sm:contents gap-2 order-2 sm:order-1">
+            <AcTag :variant="item.downloaded ? 'leaf' : 'wood'" size="sm" class="sm:order-1 shrink-0">
+              {{ item.downloaded ? t('pages.rss.downloaded') : t('pages.rss.notDownloaded') }}
+            </AcTag>
+            <AcButton v-if="!item.downloaded" size="sm" variant="primary" class="sm:order-3 shrink-0" @click="downloadItem(item)">{{ t('pages.rss.download') }}</AcButton>
+          </div>
         </div>
         <div v-if="rssItems.length === 0" class="py-8 text-center text-sm text-muted-foreground">{{ t('pages.rss.noItems') }}</div>
       </div>

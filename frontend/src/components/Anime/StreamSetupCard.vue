@@ -201,11 +201,11 @@
 
     <!-- 统一的"确认更新"按钮：只在有改动时显示 -->
     <div v-if="hasDraftChanges"
-      class="flex items-center justify-between gap-3 bg-amber-500/10 border border-amber-500/30 rounded-md px-3 py-2">
-      <div class="text-xs text-amber-800 dark:text-amber-300">
+      class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 bg-amber-500/10 border border-amber-500/30 rounded-md px-3 py-2.5">
+      <div class="text-xs text-amber-800 dark:text-amber-300 break-words">
         <span class="font-medium">配置已改变：</span>{{ draftSummary }}
       </div>
-      <div class="flex gap-2 shrink-0">
+      <div class="flex gap-2 shrink-0 justify-end">
         <button class="h-7 px-3 rounded text-xs text-muted-foreground hover:bg-background border border-border"
           @click="resetDraft" :disabled="switchingRoad">撤销</button>
         <button class="h-7 px-3 rounded text-xs bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-50"
@@ -221,7 +221,7 @@
     </div>
 
     <!-- 剧集网格 -->
-    <div v-else class="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-8 gap-2">
+    <div v-else class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-1.5 sm:gap-2">
       <button
         v-for="(ep, idx) in selectedRoadEpisodes"
         :key="idx"

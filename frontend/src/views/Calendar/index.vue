@@ -50,7 +50,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onActivated, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { calendarDay, calendarDate, calendarDays } from '@/utils/calendar'
 import { get, post } from '@/utils/api'
@@ -59,6 +59,8 @@ import { RefreshOutline } from '@vicons/ionicons5'
 import { AcPageHeader, AcButton, AcSpinner, AcEmpty, AcCountUp } from '@/components/ac'
 import AnimeCard from '../Anime/AnimeCard.vue'
 import { useI18n } from 'vue-i18n'
+
+defineOptions({ name: 'Calendar' })
 
 const router = useRouter()
 const route = useRoute()
@@ -125,4 +127,13 @@ function goToDetail(item) {
 }
 
 onMounted(fetchCalendar)
+onActivated(() => {
+  if (route.path !== '/calendar') return
+  if (route.query.day !== undefined) {
+    activeDay.value = calendarDay(route.query.day, today)
+  }
+  if (!calendarData.value.length && !loading.value) {
+    fetchCalendar()
+  }
+})
 </script>

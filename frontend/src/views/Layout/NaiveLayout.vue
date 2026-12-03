@@ -132,10 +132,23 @@
       </header>
 
       <!-- Content -->
-      <main class="desktop-content flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-4 md:p-6 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-6">
+      <main
+        ref="mainContentEl"
+        class="desktop-content flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-4 md:p-6 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-6"
+        @touchstart.passive="cancelPendingScrollRestore"
+        @wheel.passive="cancelPendingScrollRestore"
+      >
         <router-view v-slot="{ Component, route }">
-          <transition :name="routeTransitionName(route)" mode="out-in">
-            <component :is="Component" />
+          <transition
+            :name="routeTransitionName(route)"
+            mode="out-in"
+            @before-leave="handleRouteBeforeLeave"
+            @enter="handleRouteEnter"
+            @after-enter="handleRouteAfterEnter"
+          >
+            <keep-alive :include="cachedViews">
+              <component :is="Component" :key="routeComponentKey(route)" />
+            </keep-alive>
           </transition>
         </router-view>
       </main>
@@ -164,7 +177,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
 import { useResponsive } from '../../composables/useResponsive'
@@ -178,6 +191,7 @@ import { AcInput, AcDropdown } from '../../components/ac'
 import LocaleSwitcher from '../../components/Common/LocaleSwitcher.vue'
 import { useI18n } from 'vue-i18n'
 import { installRouteTransitionOrigin, routeTransitionName } from '@/composables/useRouteTransition'
+import { layoutScrollMemory, registerScrollContainer } from '@/utils/scrollPosition'
 
 const router = useRouter()
 const route = useRoute()
@@ -187,6 +201,52 @@ const { t } = useI18n({ useScope: 'global' })
 
 const collapsed = ref(isMobile.value)
 const searchQuery = ref('')
+const mainContentEl = ref(null)
+const cachedViews = ['AnimeLibrary', 'Calendar', 'AnimeList']
+
+function routeComponentKey(r) {
+  return cachedViews.includes(r.name) ? r.name : r.fullPath
+}
+
+function cancelPendingScrollRestore() {
+  layoutScrollMemory.cancelPending()
+}
+
+let isRouteLeaving = false
+
+function handleRouteBeforeLeave() {
+  isRouteLeaving = true
+}
+
+function applyScrollTop(top) {
+  if (mainContentEl.value && top !== null) {
+    mainContentEl.value.scrollTop = top
+  }
+}
+
+function restorePendingScroll(key, consume = false) {
+  const top = consume
+    ? layoutScrollMemory.consumeRestore(key)
+    : layoutScrollMemory.peekRestore(key)
+  if (top === null) return
+  applyScrollTop(top)
+  if (!consume && typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => {
+      const stillPending = layoutScrollMemory.peekRestore(key)
+      if (stillPending !== null) applyScrollTop(stillPending)
+    })
+  }
+}
+
+function handleRouteEnter() {
+  isRouteLeaving = false
+  restorePendingScroll(route.fullPath, false)
+}
+
+function handleRouteAfterEnter() {
+  isRouteLeaving = false
+  restorePendingScroll(route.fullPath, true)
+}
 
 const isDark = ref(localStorage.getItem('theme') === 'dark')
 
@@ -303,9 +363,19 @@ watch([activeKey, collapsed], async () => {
 })
 
 let navResizeObserver = null
-
+let disposeScrollContainer = null
+let disposeScrollListener = null
 let disposeTransitionOrigin = null
 onMounted(async () => {
+  disposeScrollContainer = registerScrollContainer(() => mainContentEl.value)
+  disposeScrollListener = layoutScrollMemory.onPrepareRestore((key) => {
+    if (isRouteLeaving) return
+    nextTick(() => {
+      if (!isRouteLeaving && route.fullPath === key) {
+        restorePendingScroll(key, true)
+      }
+    })
+  })
   disposeTransitionOrigin = installRouteTransitionOrigin()
   await nextTick()
   syncMarker()
@@ -315,5 +385,12 @@ onMounted(async () => {
   }
   document.documentElement.classList.toggle('dark', isDark.value)
   if (isMobile.value) collapsed.value = true
+})
+
+onBeforeUnmount(() => {
+  disposeScrollContainer?.()
+  disposeScrollListener?.()
+  disposeTransitionOrigin?.()
+  navResizeObserver?.disconnect()
 })
 </script>

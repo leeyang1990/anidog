@@ -111,14 +111,17 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onActivated, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useToast } from '@/composables/useToast'
 import { SearchOutline, OptionsOutline } from '@vicons/ionicons5'
 import { get, post } from '@/utils/api'
+import { scrollContainerToTop } from '@/utils/scrollPosition'
 import { AcPageHeader, AcCard, AcInput, AcButton, AcSelect, AcSpinner, AcEmpty } from '@/components/ac'
 import AnimeCard from './AnimeCard.vue'
 import { useI18n } from 'vue-i18n'
+
+defineOptions({ name: 'AnimeLibrary' })
 
 const router = useRouter()
 const route = useRoute()
@@ -182,6 +185,19 @@ function restoreFromQuery() {
   page.value = q.page ? Number(q.page) || 1 : 1
 }
 
+let lastQuerySignature = ''
+
+function querySignature(q) {
+  const keys = Object.keys(q || {}).sort()
+  const normalized = {}
+  for (const k of keys) {
+    const v = q[k]
+    if (v === undefined || v === null || v === '') continue
+    normalized[k] = Array.isArray(v) ? v.map(String) : String(v)
+  }
+  return JSON.stringify(normalized)
+}
+
 function syncToQuery() {
   const f = filters.value
   const q = {}
@@ -192,10 +208,23 @@ function syncToQuery() {
   if (f.tags.length) q.tags = f.tags
   if (f.min_rating) q.min_rating = String(f.min_rating)
   if (page.value > 1) q.page = String(page.value)
-  router.replace({ query: q })
+  const nextSig = querySignature(q)
+  lastQuerySignature = nextSig
+  if (querySignature(route.query) !== nextSig) {
+    router.replace({ query: q })
+  }
 }
 
 onMounted(() => { restoreFromQuery(); discover() })
+
+onActivated(() => {
+  if (route.path !== '/anime-library') return
+  const currentSig = querySignature(route.query)
+  if (currentSig !== lastQuerySignature || (!results.value.length && !loading.value)) {
+    restoreFromQuery()
+    discover()
+  }
+})
 
 const hasFilters = computed(() => {
   const f = filters.value
@@ -271,7 +300,7 @@ async function discover() {
 function changePage(p) {
   page.value = p
   discover()
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  scrollContainerToTop('smooth')
 }
 
 async function subscribeBangumi(item) {

@@ -1,6 +1,7 @@
 import { createRouter, createWebHashHistory, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { isDesktopRuntime } from '../utils/desktop'
+import { getScrollContainer, layoutScrollMemory } from '../utils/scrollPosition'
 
 const routes = [
   {
@@ -107,12 +108,28 @@ const router = createRouter({
   history: isDesktopRuntime() ? createWebHashHistory() : createWebHistory(),
   routes,
   scrollBehavior(to, from, savedPosition) {
+    // 同页面仅变更 query（如筛选条件同步）不重置滚动位置
+    if (to.path === from.path && !savedPosition) {
+      return false
+    }
+    layoutScrollMemory.prepareRestore(to.fullPath, Boolean(savedPosition))
+    // 布局内真正滚动的是 <main> 容器，由 NaiveLayout 在转场入场时恢复其 scrollTop
+    if (getScrollContainer()) {
+      return false
+    }
     if (savedPosition) return savedPosition
     return { top: 0 }
   },
 })
 
 router.beforeEach(async (to, from, next) => {
+  if (from.matched.length > 0 && from.fullPath !== to.fullPath) {
+    const container = getScrollContainer()
+    if (container) {
+      layoutScrollMemory.save(from.fullPath, container.scrollTop)
+    }
+  }
+
   const authStore = useAuthStore()
   const requiresAuth = to.matched.some(record => record.meta.requiresAuth)
 

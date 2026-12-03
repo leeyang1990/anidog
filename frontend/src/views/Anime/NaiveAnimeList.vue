@@ -74,15 +74,18 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onActivated, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useToast } from '@/composables/useToast'
 import { SearchOutline, GridOutline, ListOutline } from '@vicons/ionicons5'
 import { get, post, del } from '@/utils/api'
 import { useResponsive } from '@/composables/useResponsive'
+import { scrollContainerToTop } from '@/utils/scrollPosition'
 import { AcPageHeader, AcCard, AcInput, AcSelect, AcButton, AcSpinner, AcEmpty } from '@/components/ac'
 import NaiveAnimeCard from '@/components/Anime/NaiveAnimeCard.vue'
 import { useI18n } from 'vue-i18n'
+
+defineOptions({ name: 'AnimeList' })
 
 const router = useRouter()
 const toast = useToast()
@@ -122,8 +125,10 @@ const gridClasses = computed(() => {
 
 const totalPages = computed(() => Math.ceil(totalAnime.value / pagination.value.pageSize))
 
-async function fetchAnimeList() {
-  loading.value = true
+let hasLoadedOnce = false
+
+async function fetchAnimeList({ silent = false } = {}) {
+  if (!silent) loading.value = true
   try {
     const params = {
       page: pagination.value.page,
@@ -134,16 +139,22 @@ async function fetchAnimeList() {
     const data = await get('/anime', { params })
     animeList.value = data.items || []
     totalAnime.value = data.total || 0
+    hasLoadedOnce = true
   } catch {
-    toast.error(t('pages.animeList.fetchFailed'))
-    animeList.value = []
-    totalAnime.value = 0
-  } finally { loading.value = false }
+    if (!silent) {
+      toast.error(t('pages.animeList.fetchFailed'))
+      animeList.value = []
+      totalAnime.value = 0
+    }
+  } finally {
+    if (!silent) loading.value = false
+  }
 }
 
 function handlePageChange(page) {
   pagination.value.page = page
   fetchAnimeList()
+  scrollContainerToTop('smooth')
 }
 
 function handleAnimeClick(anime) { router.push(`/anime/${anime.id}`) }
@@ -162,7 +173,10 @@ watch([statusFilter], () => {
   fetchAnimeList()
 })
 
-onMounted(fetchAnimeList)
+onMounted(() => fetchAnimeList())
+onActivated(() => {
+  if (hasLoadedOnce) fetchAnimeList({ silent: true })
+})
 </script>
 
 <style scoped>
